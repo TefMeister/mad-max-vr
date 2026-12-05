@@ -4,10 +4,12 @@ A VR conversion mod for **Mad Max** (2015, Avalanche Studios) — the goal is
 stereo rendering and 6DOF head tracking, with motion-controlled aim/driving
 input to follow once the core render path is proven out.
 
-> **Status: work in progress, nothing playable released yet.** Our add-on runs inside the game: a
-> head turn turns the world, each eye gets its own viewpoint, also while driving, and the lighting
-> and shadows follow the head. The game's picture reaches a headset simulator (2026-10-15); the real
-> headset is not tried yet, and a wide head turn while driving still shows a gap at the edge.
+> **Status: early work in progress. First headset build out: [v0.1.0](https://github.com/TefMeister/mad-max-vr/releases/tag/v0.1.0) (2026-12-05).**
+> The game in 3D in the headset with head tracking, first person on foot, and hands that follow the motion
+> controllers. Tested only on a Quest 3 through Virtual Desktop. Graphical glitches everywhere, no first person in
+> a car yet.
+>
+> **Caution:** unfinished; it may cause severe motion sickness and discomfort.
 
 ## What this will be
 

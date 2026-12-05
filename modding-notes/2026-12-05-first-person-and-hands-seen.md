@@ -38,3 +38,17 @@ Self-test 286/286 (it does not cover the hands' turn; the check was the picture)
 1. Tefa in the headset: eye height, hands (`palm_roll`, `scale`), the hide distance.
 2. First person in the buggy (find Max seated, or use the cockpit camera there).
 3. Hands only show when looking down: the wider game view (the ⭐⭐ "draw wider" row) brings them in.
+
+## Evening: Tefa in the headset (Quest 3 through Virtual Desktop), and v0.1.0 published
+
+- `madmax_vr.ini` pointed at Virtual Desktop's 64-bit runtime instead of the simulator (saved as b007). The picture
+  reached the Quest first time: frames with layers, no open fails.
+- Tefa's words, MM-002 `[verified-live 2026-12-05, n=1]` (`[reported]`, Tefa's observation):
+  1 eye height "feel ok"; 2 "no body visible"; 3 the hands "are the ones you made for Hard Reset but they do follow
+  motion controllers"; 4 "game is smooth, framerate is stable. there is all manner of graphical glitches everywhere
+  though, but that is to be expected". And: "this is gonna be difficult i can tell!".
+- The controllers were not located at first (located L 0 R 0) until they were woken.
+- Published as the first headset build, v0.1.0 (Tefa: "please upload that build as the v0.1 into github, with all
+  the usual cautions"): b007's files, the ini without this PC's runtime line (the player's active OpenXR runtime).
+- Found while writing the readme: the mod's number-pad keys also answer to the arrow keys, Home, End, Page Up/Down and
+  Insert (the Right arrow toggles the 3D). Fine for a development build; the readme warns players.
