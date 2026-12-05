@@ -1213,3 +1213,18 @@ Note: `modding-notes/2026-10-15-lm-the-light-turns-with-the-head.md`.
   right after the game picture is copied in, with that eye's submitted pose and fov, own depth, shaders compiled at
   start with d3dcompiler_47, never touching the game's device `[compile-verified 2026-11-27; D3D11 render test on
   WARP 7/7]`. Not yet seen live.
+
+## 2026-12-05: pad input, and the controllers as the game's Xbox pad (`/lm`, Build PC; folded from the reader's inbox note)
+
+- **The game reads Xbox pads through `XINPUT9_1_0.dll`, imported statically: only `XInputGetState` and
+  `XInputSetState`** (no GetCapabilities, no Ex ordinal 100, no dynamic load); DirectInput8 and HID (DualShock 4) for
+  other pads `[inferred-static 2026-12-05]`. The exe's code is packed, so the hook goes INSIDE `XInputGetState` (the
+  proxy's `detour_install`, the System32 copy starts `48 89 5C 24 08`), not in the import table.
+- **Live:** the detour took; the game asks `XInputGetState` about 170 times a second from one thread (game thread
+  30284 in that run) `[verified-live 2026-12-05, n=1]`. Something on this PC answers as a real pad on user 0 too
+  (every ask came back OK from the real function): Virtual Desktop's or a leftover virtual pad; our state is OR-ed on.
+- **MM-003 (b008, `src/xr/mxr_pad.c`, `[pad] on`, default 1):** The Darkness's b009 map. Seen with VR Bench's pretend
+  controllers: A passed the title (the prompts switched to Xbox buttons) and resumed the save; right trigger + left
+  stick drove the car left; the menu button held opened the pause menu (START); Quest X closed it (pad B)
+  `[verified-live 2026-12-05, n=1]`. Offline `test/xr/pad_test.c` 15/15, a planted swap caught.
+- No D-pad in this map (The Darkness's b009 had none either); Mad Max's D-pad items wait for a design.
