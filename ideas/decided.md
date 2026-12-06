@@ -9,3 +9,5 @@ One line per idea, so nothing is offered twice.
 - 2026-10-11 chosen `all-games--bullet-casings-stay-on-the-floor-until-the-level-ends` - Bullet casings stay on the floor until the level ends
 - 2026-10-14 chosen `all-games--a-universal-poser-finds-a-game-s-hand-and-arm-joints-by-itself-then-be` - A universal poser: finds a game's hand and arm joints by itself, then bends them with sliders
 - 2026-10-14 chosen `all-games--a-hand-and-body-poser-like-emv-engine-s-for-our-other-third-person-gam` - A hand and body poser like EMV Engine's, for our other third-person games
+- 2026-12-05 dropped `all-games--left-and-right-handed-profiles` - Left- and right-handed profiles
+- 2026-12-05 chosen `all-games--vr-comfort-options` - VR comfort options
