@@ -73,3 +73,8 @@ just grateful to have learned from it.
 
 - **phunkaeg**, VR Modding Playbook — https://github.com/phunkaeg/vr-modding-playbook
 - **vaas993**, theHunterCotW-VR — https://github.com/vaas993/theHunterCotW-VR
+
+## Sources (2026-12-12)
+
+- **vaas993**, theHunterCotW-VR releases v1.4.0 / v1.4.1 and `docs/THE_FLICKER_POSTMORTEM.md` — https://github.com/vaas993/theHunterCotW-VR
+- **erico9871**, "FOV And Camera Tweaks" mod v3.0 (`global_cameras.blo`, first-person mode) — https://www.nexusmods.com/madmax/mods/140
