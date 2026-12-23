@@ -15,8 +15,7 @@ input to follow once the core render path is proven out.
 
 Mad Max runs on Avalanche Studios' proprietary in-house engine (the same
 lineage that powers the *Just Cause* series), rendering a large open world.
-The concrete injection/hooking approach hasn't been determined yet — that is
-the first job of engine research, tracked in
+How our add-on gets into it is written down in
 [`engine-research/`](../engine-research/).
 As with our other conversions, the playable mod is almost the by-product: the
 real goal is the knowledge gained on the way there, written down and shared
@@ -28,7 +27,7 @@ cross-engine
 
 - Your own legitimate copy of **Mad Max** (this mod contains **no** game
   files).
-- A PC VR headset (target runtime TBD — likely SteamVR, possibly OpenXR).
+- A PC VR headset. Only a Quest 3 through Virtual Desktop has been tried so far.
 
 ## The folders for Mad Max VR
 
