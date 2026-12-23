@@ -2,6 +2,19 @@
 
 **Mad Max** — a flat-to-VR modding project.
 
+## Where it stands (2026-12-23)
+
+- **Worn in a real headset:** 3D, head tracking, first person on foot, hands on the controllers, and the Quest
+  controllers playing the game as its gamepad.
+- **Download:** the first test build, 0.1.0 (2026-12-05), is on the
+  [Releases page](https://github.com/TefMeister/mad-max-vr/releases). It is early and unfinished, and may cause severe
+  motion sickness.
+- **Newer, not in the download yet:** on foot the game's camera follows your head, so the world no longer vanishes when
+  you look around. Checked on a pretend headset, not worn yet.
+- **Not there yet:** first person in a car.
+
+## Folders
+
 Consolidated on 2026-08-30: each folder below used to be one of this project's
 six separate repositories (`mad-max-vr-mod`, `-dev-archive`, and so on)
 and carries its full git history.
