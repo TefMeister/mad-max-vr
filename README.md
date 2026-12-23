@@ -4,6 +4,10 @@
 
 ## Where it stands (2026-12-23)
 
+<!-- where it stands: copied by Lanes from the front page's row; change the row, not this line -->
+**Newest (2026-12-17):** Worn in a real headset: 3D, head tracking, first person on foot, hands on the controllers, the Quest controllers as the pad; on foot the game's camera now follows the head, so the world stops vanishing (pretend headset, waiting for Tefa). No first person in a car yet.
+<!-- /where it stands -->
+
 - **Worn in a real headset:** 3D, head tracking, first person on foot, hands on the controllers, and the Quest
   controllers playing the game as its gamepad.
 - **Download:** the first test build, 0.1.0 (2026-12-05), is on the
