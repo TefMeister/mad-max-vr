@@ -1,6 +1,8 @@
 # Research index
 
-**Last `/gr` pass: 2026-12-12 — CHECK-IN.** Inbox empty; still no Mad Max VR mod found. theHunter VR (sibling Avalanche engine) shipped v1.4 on 09-28 with a "full view" switch (a picture as wide as the headset view) and its flicker post-mortem names the rule behind its stereo artefacts (one object, two edit routes), pointed at our "glitches everywhere" row; for the buggy first person, the camera-tweaks mod turns out to be one camera data file (`global_cameras.blo`). Two topics.
+**Last `/gr` pass: 2026-12-23 — CHECK-IN.** Inbox empty; watch check only: one web search and one GitHub search found no Mad Max VR mod by anyone else. Nothing new for our own work.
+
+_Previous: **Last `/gr` pass: 2026-12-12 — CHECK-IN.** Inbox empty; still no Mad Max VR mod found. theHunter VR (sibling Avalanche engine) shipped v1.4 on 09-28 with a "full view" switch (a picture as wide as the headset view) and its flicker post-mortem names the rule behind its stereo artefacts (one object, two edit routes), pointed at our "glitches everywhere" row; for the buggy first person, the camera-tweaks mod turns out to be one camera data file (`global_cameras.blo`). Two topics._
 
 _Previous: **Last `/gr` pass: 2026-11-25 — CHECK-IN.** Inbox empty; watch check: one search, still no Mad Max VR mod found. Nothing new._
 
