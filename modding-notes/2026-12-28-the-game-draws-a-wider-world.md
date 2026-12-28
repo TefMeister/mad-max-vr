@@ -62,7 +62,21 @@ The six shake clips with 130 in them, put into `dropzone/animations/cameras/sk99
   which is the steering wheel there. The walking cameras now get 129 degrees and the car's 130, and the mod tells them apart by the
   lens (`fp_foot_step`).
 - The six cameras Max walks with: `max_top_speed` 3.3 to 6.6, `angular_damping` 6 to 0 (reader:
-  `engine-research/inbox/2026-12-28-mod-reader-camera-turn-speed.md`). To be read live.
+  `engine-research/inbox/2026-12-28-mod-reader-camera-turn-speed.md`).
+
+Read live `[verified-live 2026-12-28, n=1 run]`: "resting" while Max is seated, awake the moment he stands (lens 0.26794); an instant
+90 degree snap is whole on the ground again in 0.35 s, no swing past; turning smoothly 60 degrees each way (peak 63 degrees a second)
+the game's camera trails 8 degrees at most, with 23 to spare; up, down, walking forward, backward and turning the body with the right
+stick (a full circle in 3 s) all right. Max's own shadow lies at his feet.
+
+## The sky (b017)
+
+- **What is seen:** on foot the sky ahead is dark with a hard upright edge, looking up it is blue and whole, and with the steer off a pale
+  box hangs behind. The sun, its glow and a red streak slide over it as the head turns.
+- **The streak** is the pass `particleeffectflareskymask`, 27 sprites a frame `[verified-live, n=1]`: left out, the streak is gone,
+  the sun's disc and star stay. A screen effect, so off in VR (`[xr] sun_flare = 1` brings it back).
+- **The box** `[hypothesis]`: the sky is drawn round the game's own camera and took the eye's 3.3 m shift with everything else, so the eye
+  stood partly outside it. b017 lets anything centred on that camera turn only (`headk_for`; live switch `sky_turn`).
 
 ## A mistake of ours, fixed
 
@@ -76,9 +90,9 @@ the old code and passes on the fix `[verified-numerically]`.
   Three new self-test checks; the whole self-test passes (289 checks) `[compile-verified]`.
 - `proxy-dxgi/tools/wide_cameras.py`: makes the camera file from the player's OWN installed game (`--fov`, `--list`,
   `--remove`). Its output is byte for byte the file tested by hand. The camera file itself is never uploaded.
-- `src/cbfp_fpyaw.c` with 12 new checks (self-test 299, pad test 32, all pass).
-- Builds: b010 (file in the wrong folder), b011 (right folder), b012 (set_fov script too), b013 (steer, wrong way), b014 (steer
-  right), b015 (shake clips too), b016 (steer rests in the car, faster camera).
+- `src/cbfp_fpyaw.c` with 12 new checks (self-test 301, pad test 32, all pass).
+- Builds (saved, feature MM-011): b010 (file in the wrong folder), b011 (right folder), b012 (set_fov script too), b013 (steer, wrong way), b014 (steer
+  right), b015 (shake clips too), b016 (steer rests in the car, faster camera), b017 (sky, streak off).
 
 ## What a wider view cannot do
 
