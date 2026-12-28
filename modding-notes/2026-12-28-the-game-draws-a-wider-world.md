@@ -127,12 +127,14 @@ stick (a full circle in 3 s) all right. Max's own shadow lies at his feet.
     a run (0.39), but standing still the eye was dragged up to 15.6 cm along with that camera `[disproved]` as a cure.
   - *What is left on foot (0.38 cm, also standing still with the glide off)* is rounding in the game's own camera numbers 6.5 km from the
     map's zero point `[inferred-static]`; not chased.
-- **Where the DRAWN car is, for good (b026).** The first long drive (26 s, bends, up to 83 km/h) kept the world whole, but after 14 s the
+- **Where the DRAWN car is (b027).** The first long drive (26 s, bends, up to 83 km/h) kept the world whole, but after 14 s the
   smooth copy of the car's place was gone and the eye shook up to 16 cm on flat ground. That copy was the harpoon's rope (`CRopeObject`
-  + 0x3d8), reached through the first link of a list the game recycles: luck, not an owner `[measured]`. The owner is the car object itself:
-  - `[exe+0x17ff3b0]` is Max's `CCar` (also at 0x1947b58, b78, b98, bb8, bd8) `[verified-live 2026-12-28, n=2 starts]`;
-  - `CCar+0x208` = its 4x4, 30 new places a second; `CCar+0x4620, +0x4660, +0x46a0` = three copies of the drawn 4x4: the game writes ONE of
-    them with every picture, going round, so the newest is the drawn car within 0.5 cm `[measured, 349 pictures]`;
+  + 0x3d8), reached through the first link of a list the game recycles: luck, not an owner `[measured]`. The lasting way:
+  - `[exe+0x17ff3b0]` is Max's `CCar` (also at 0x1947b58, b78, b98, bb8, bd8) `[verified-live 2026-12-28, n=3 starts]`;
+  - `CCar+0x208` = its 4x4, 30 new places a second; `[CCar+0x770]+0x30` (= `[CCar+0x760]+0x330`) = three copies of the drawn 4x4 in a
+    row, 0x40 apart: the game writes ONE of them with every picture, going round (344 of 344 writes one at a time, 343 of 343 in turn,
+    172 a second). Each part of the car has such a row too, e.g. `[[CCar+0x640]+0x1b8]+0x20` `[measured, n=1 start]`;
+  - `CCar+0x4620`, used by b026, was that row only as the neighbour in memory of one run `[disproved]`;
   - the mod takes them in turn, one a picture, because the game's write comes now before, now after the reading (`mm_car_ring`).
   - Max himself probably has the same three behind his character object; his eye glides behind him until those are found `[hypothesis]`.
   - Scripts: `owner*.py`, `carcopies.py`, `lerp.py`, `carroots.py`, `rough.py`, `longdrive.py` in the recon folder.
