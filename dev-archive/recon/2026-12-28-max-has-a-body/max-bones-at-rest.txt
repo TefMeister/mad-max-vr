@@ -1,0 +1,115 @@
+skel012_biped_reference 171 bones
+  0 skel012_biped_reference             -1    0.000   0.000  -0.000   len 0.000
+  1 Hips                                 0    0.000   1.004   0.006   len 1.004
+  2 UpperHips                            1    0.000   1.004   0.006   len 0.000
+  3 Spine                                2    0.000   1.099   0.031   len 0.098
+  4 Spine1                               3    0.000   1.191   0.036   len 0.092
+  5 Spine2                               4    0.000   1.272   0.059   len 0.084
+  6 Neck                                 5    0.000   1.558   0.027   len 0.288
+  7 Head                                 6    0.000   1.655   0.020   len 0.097
+  8 sm_Hair01                            7    0.000   1.655   0.020   len 0.000
+  9 sm_Hair02                            7    0.000   1.655   0.020   len 0.000
+ 10 offset_facialOrienter                7    0.000   1.658   0.009   len 0.012
+ 67 sm_upgrade_04                        7    0.001   1.687   0.107   len 0.093
+ 69 RightShoulder                        5    0.070   1.481  -0.025   len 0.236
+ 70 RightArm                            69    0.205   1.480   0.057   len 0.158
+ 71 RightForeArm                        70    0.374   1.271   0.063   len 0.269
+ 72 RightHand                           71    0.535   1.121  -0.065   len 0.255
+ 73 RightInHandPinky                    72    0.544   1.097  -0.052   len 0.028
+ 74 RightHandPinky1                     73    0.588   1.050  -0.070   len 0.066
+ 75 RightHandPinky2                     74    0.602   1.017  -0.080   len 0.037
+ 76 RightHandPinky3                     75    0.612   0.998  -0.086   len 0.023
+ 77 RightInHandRing                     72    0.538   1.113  -0.051   len 0.015
+ 78 RightHandRing1                      77    0.594   1.059  -0.092   len 0.088
+ 79 RightHandRing2                      78    0.613   1.020  -0.108   len 0.046
+ 80 RightHandRing3                      79    0.625   0.993  -0.119   len 0.031
+ 81 RightHandIndex1                     72    0.578   1.080  -0.137   len 0.093
+ 82 RightHandIndex2                     81    0.597   1.049  -0.166   len 0.047
+ 83 RightHandIndex3                     82    0.606   1.031  -0.181   len 0.026
+ 84 RightHandMiddle1                    72    0.592   1.070  -0.116   len 0.092
+ 85 RightHandMiddle2                    84    0.619   1.029  -0.139   len 0.054
+ 86 RightHandMiddle3                    85    0.635   1.002  -0.153   len 0.035
+ 87 RightHandThumb1                     72    0.516   1.119  -0.096   len 0.037
+ 88 RightHandThumb2                     87    0.523   1.099  -0.146   len 0.054
+ 89 RightHandThumb3                     88    0.529   1.075  -0.171   len 0.036
+ 90 AttachHandRight                     72    0.553   1.038  -0.107   len 0.095
+ 91 RightForeArmRoll                    71    0.489   1.164  -0.028   len 0.181
+ 92 DF_1_RightForeArmRoll               71    0.411   1.236   0.033   len 0.059
+ 93 DF_2_RightForeArmRoll               92    0.447   1.203   0.005   len 0.056
+ 94 RightArmRoll                        70    0.341   1.311   0.062   len 0.217
+ 95 DF_1_RightArmRoll                   70    0.250   1.424   0.058   len 0.072
+ 96 DF_2_RightArmRoll                   95    0.290   1.375   0.060   len 0.063
+ 97 DF_RightShoulder                    70    0.205   1.480   0.057   len 0.000
+ 98 sm_RighShoulderPad1                 69    0.110   1.501   0.013   len 0.059
+ 99 sm_RighShoulderPad2                 69    0.148   1.493   0.026   len 0.094
+100 LeftShoulder                         5   -0.069   1.481  -0.025   len 0.236
+101 LeftArm                            100   -0.205   1.480   0.057   len 0.158
+102 LeftForeArm                        101   -0.373   1.271   0.063   len 0.269
+103 LeftHand                           102   -0.535   1.121  -0.065   len 0.255
+104 LeftInHandPinky                    103   -0.544   1.097  -0.052   len 0.028
+105 LeftHandPinky1                     104   -0.587   1.050  -0.070   len 0.066
+106 LeftHandPinky2                     105   -0.602   1.017  -0.080   len 0.037
+107 LeftHandPinky3                     106   -0.612   0.998  -0.086   len 0.023
+108 LeftInHandRing                     103   -0.537   1.113  -0.051   len 0.015
+109 LeftHandRing1                      108   -0.594   1.059  -0.092   len 0.088
+110 LeftHandRing2                      109   -0.613   1.020  -0.108   len 0.046
+111 LeftHandRing3                      110   -0.624   0.993  -0.119   len 0.031
+112 LeftHandIndex1                     103   -0.577   1.080  -0.137   len 0.093
+113 LeftHandIndex2                     112   -0.597   1.049  -0.166   len 0.047
+114 LeftHandIndex3                     113   -0.606   1.031  -0.181   len 0.026
+115 LeftHandMiddle1                    103   -0.591   1.070  -0.116   len 0.092
+116 LeftHandMiddle2                    115   -0.618   1.029  -0.139   len 0.054
+117 LeftHandMiddle3                    116   -0.634   1.002  -0.153   len 0.035
+118 LeftHandThumb1                     103   -0.516   1.119  -0.096   len 0.037
+119 LeftHandThumb2                     118   -0.522   1.099  -0.146   len 0.054
+120 LeftHandThumb3                     119   -0.529   1.075  -0.171   len 0.036
+121 AttachHandLeft                     103   -0.552   1.038  -0.107   len 0.095
+122 LeftForeArmRoll                    102   -0.488   1.164  -0.028   len 0.181
+123 DF_1_LeftForeArmRoll               102   -0.411   1.236   0.033   len 0.059
+124 DF_2_LeftForeArmRoll               123   -0.446   1.203   0.005   len 0.056
+125 LeftArmRoll                        101   -0.341   1.311   0.062   len 0.217
+126 DF_1_LeftArmRoll                   101   -0.250   1.424   0.058   len 0.072
+127 DF_2_LeftArmRoll                   126   -0.289   1.375   0.060   len 0.063
+128 DF_LeftShoulder                    101   -0.205   1.480   0.057   len 0.000
+129 sm_BackTwoHandedWeaponAttach_v2      5    0.143   1.439   0.182   len 0.251
+130 sm_CollarBack                        5    0.000   1.561   0.082   len 0.291
+131 sm_LeftLapelle                       5   -0.085   1.478  -0.087   len 0.267
+132 sm_BackShoulderPad                   5    0.196   1.439   0.147   len 0.272
+133 sm_necklace_010                      5    0.000   1.611   0.084   len 0.340
+134 sm_necklace_020                    133    0.063   1.567  -0.006   len 0.118
+135 sm_necklace_030                    133   -0.061   1.567  -0.006   len 0.117
+136 sm_necklace_042                    133    0.000   1.448  -0.116   len 0.258
+137 sm_necklace_040                    133    0.000   1.448  -0.116   len 0.258
+138 sm_upgrade_03                        4   -0.052   1.211   0.124   len 0.104
+139 sm_upgrade_08                        4   -0.059   1.218   0.190   len 0.167
+140 sm_KnifeAttach                       2   -0.013   1.024   0.152   len 0.148
+141 sm_BinocularsAttach                  2    0.137   1.051  -0.146   len 0.210
+142 LowerHips                            1    0.000   1.004   0.006   len 0.000
+143 RightUpLeg                         142    0.120   1.004   0.006   len 0.120
+144 RightLeg                           143    0.151   0.528  -0.012   len 0.478
+145 RightLegRoll                       144    0.174   0.236   0.033   len 0.297
+146 RightFoot                          144    0.183   0.115   0.052   len 0.419
+147 RightToeBase                       146    0.229   0.042  -0.100   len 0.175
+148 RightKnee                          144    0.151   0.528  -0.012   len 0.000
+149 sm_PliersAttach_01                 144    0.233   0.368   0.057   len 0.193
+150 sm_PliersAttach_02                 149    0.233   0.368   0.057   len 0.000
+151 RightUpLegRoll                     143    0.144   0.632  -0.008   len 0.374
+152 DF_1_RightAss                      143    0.120   1.004   0.006   len 0.000
+153 sm_RightLegGunHolster_v2           143    0.203   0.965   0.110   len 0.138
+154 sm_RightLegGunHolster_size2        153    0.174   0.918   0.058   len 0.076
+155 sm_Jimmybar                        143    0.209   0.729  -0.063   len 0.297
+156 LeftUpLeg                          142   -0.120   1.004   0.006   len 0.120
+157 LeftLeg                            156   -0.151   0.528  -0.012   len 0.478
+158 LeftLegRoll                        157   -0.174   0.236   0.033   len 0.297
+159 LeftFoot                           157   -0.183   0.115   0.052   len 0.419
+160 LeftToeBase                        159   -0.229   0.042  -0.100   len 0.175
+161 LeftKnee                           157   -0.151   0.528  -0.012   len 0.000
+162 LeftUpLegRoll                      156   -0.144   0.632  -0.008   len 0.374
+163 DF_1_LeftAss                       156   -0.120   1.004   0.006   len 0.000
+164 sm_CanteenAttach01                 156   -0.208   0.958  -0.009   len 0.100
+165 RightHandIK                          0    0.535   1.121  -0.065   len 1.244
+166 LeftHandIK                           0   -0.535   1.121  -0.065   len 1.244
+167 RightFootIK                          0    0.184   0.115   0.052   len 0.223
+168 LeftFootIK                           0   -0.184   0.115   0.052   len 0.223
+169 TargetRef                            0    0.000   0.000  -1.000   len 1.000
+170 CameraRef                            0    0.000   0.000   0.000   len 0.000
