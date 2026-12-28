@@ -103,8 +103,22 @@ stick (a full circle in 3 s) all right. Max's own shadow lies at his feet.
 - **Tefa's observation:** while the game is the active window the mouse turns its camera even with the pointer outside the window;
   while typing in another window it does not.
 - **Where the car is in memory:** a 4x4 (rows, then position; heading = minus row 2), reached by two-step chains `[[exe+s]+a]+b`.
-  2,371 chains found, **216 still lead to the same car after a restart, a drive and getting out**, one of them
-  `0x17f54a8, 0xe0, 0x90`. `[verified-live 2026-12-28, n=1 restart]`
+  2,371 chains found, **216 still lead to the same car after a restart, a drive and getting out**. They end at 9 places in memory, and only
+  ONE of those moves with the drawn picture: `0x19323b0, 0, 0x160` (also `0x19323b8, 0, 0x160` and `0x19323b8, 0x18, 0x160`), 174 new
+  places a second in 2.8 cm steps at 5 m/s. All the others, `0x17f54a8, 0xe0, 0x90` among them, are the game's bookkeeping: 30 a second
+  or fewer, 16 cm steps; an eye tied to those shakes. b020 used a slow one, b021 the smooth one.
+  `[verified-live 2026-12-28, n=1 restart, n=1 drive]`
+- **b020, the car's camera turns with the head** (`src/cbfp_fpcar.c`, `src/mm_car_provider.c`): picture = the car's nose + the player's
+  own turn + the head; the game's camera is steered there with the right stick; the left stick is not touched. The ground behind the car
+  is there now: whole at 0, 45, 90, 135, 180 to both sides parked, and at 0, 90, 180, -90 while driving at about 45 km/h. The player's own
+  stick turns the view 90 deg while parked and it swings back above 25 km/h. `[verified-live 2026-12-28, n=1, simulator]`
+- **Two faults the background reader found, both fixed in b020:**
+  - *The walking steer took the steering wheel while driving.* The car's lens narrows with speed (`extended_fov` 80) and passes the
+    walking 129 on the way, so the mod thought Max was on foot for a moment. `[measured in the live log 10:43:47 to 10:43:49, n=1]`
+    The camera tool now keeps the car's wide angle at speed, and the walking lens must stand still for 10 frames.
+  - *The guarded memory reads did not guard.* This compiler only catches a fault inside a function CALLED from `__try`; a plain load in
+    the block still ends the game. `[measured offline]` Both providers now use `src/mm_safe_read.h`. The scan in `src/proxy.c` (near
+    line 193) has the same shape and is still open. `[inferred-static]`
 - **Fault: first person stays behind when the car drives off.** The mod still reads the spot where Max got in; the eye stays there
   while the car is within 12 m, then drops to the chase view. The on-foot point must be refused in the car.
 - **Speed and smoothness (simulator):** b017 90 fps, no hitches, 50 of 720 frames over budget; one missing picture in 52,201. The

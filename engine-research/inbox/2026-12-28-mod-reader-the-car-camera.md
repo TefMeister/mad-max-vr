@@ -109,3 +109,8 @@ It agrees with `fp_yaw_heading` (car minus camera) to 0.000004 degrees in the sa
 
 **The seat.** The cockpit camera (V, or D-pad down twice within 0.4 s) has next to no offset (1 cm) and no smoothing on its attachment. `[measured]` So its own place, slot 9,
 should be the driver's eye. `[inferred-static]` With the car's matrix known, note it once in the car's own axes, then use that fixed offset in the normal view.
+
+## Answer to section 3 (added the same day by the live session)
+
+The dead stick is explained: the game takes the pad only while its window is the active one, and another window was in front during
+that test. With the window active the stick turns the camera all the way round, parked and driving. `[verified-live 2026-12-28, n=3]`
