@@ -1303,3 +1303,26 @@ else `[measured]`. After it: 334 pictures, camera at 0.54 m many times, none wit
 Names, offsets and what it is NOT (`CFadeComponent` is for mines and stronghold parts): `dev-archive/recon/2026-12-28-max-has-a-body/he-dissolves/READER-the-player-fades-near-the-camera.md`.
 In the picture: PS b1 (672 bytes) byte 28 = `AlphaFade`, 1 = all there; byte 16 = `LodFade`. Tools: `dev-archive/recon/2026-12-28-max-has-a-body/`
 (`dark-sand/` with the archived sun probe, `he-dissolves/`).
+
+### The narrow view while the game glides from one camera to the next (MM-011)
+
+With our wide cameras the game went narrow for a moment at every change of camera: getting out of the car 3.08 to 3.23 s, getting in 0.98 s,
+raising and lowering the shotgun 0.42 to 0.53 s. The numbers: exactly 50.005 degrees up and down from the car (set: 130), 51.009 on foot (set: 129),
+and between the two in a smooth rise `[measured, 15 exits]`. So during a glide the lens is **180 minus our angle**, which the game's own 51 to 56 never
+showed `[inferred-static: two angles only, the code that does it not found]`. The times are the `time` values of the `CCameraTransition` records in
+`global_cameras.blo` (0.5 shotgun, 1.0 foot to car).
+
+**Cure:** `tools/wide_cameras.py` writes `time` = 0 in the 577 transitions INTO a camera it widened (the game uses 0 itself, 123 of 784).
+`[verified-live 2026-12-28, simulator, n=2 exits, 2 entries, 1 shotgun raise]`: no narrow moment in the log any more except the binoculars', which
+is theirs. The white hole at the right edge (0.7 s) is gone; what is left is the far edge of the ground filling in for about 0.25 to 0.4 s after the
+cut, the same as after a fast turn of the head. It was NOT a clip and not the six `CameraOnGroundAnimated*` cameras.
+
+**Clips with an angle of their own.** 70 more camera clips in `global_cameras.bl` carry a constant `float_fov` of 40 to 65 degrees: take-downs, parries,
+squeezing through, the ledge shimmy, the jerrycan, scrap bag, mines, exhausted Max. `tools/wide_clips.py` holds the table (every place checked against the
+game's package before writing) and `wide_cameras.py` puts them at 129 into `dropzone/animations/cameras/sk999/`. That the game reads such files is
+proven for the six shakes; what a take-down looks like with them nobody has seen yet `[hypothesis]`. Not touched: real zooms (eating, the top dog kill), close-ups
+under 40, additive clips, `fill_generator` (its angle sits in another track). The reader's full note:
+`dev-archive/recon/2026-12-28-max-has-a-body/READER-the-narrow-view-of-his-animations.md`.
+
+**Seen on the way:** while he climbs out of the car, the eye (his place + 1.68 m) rides over the roof for about 0.6 s and then drops to the ground
+`[measured, simulator, n=2]`. For the comfort options (MM-017): a short blackout would cover both that and the filling edge.

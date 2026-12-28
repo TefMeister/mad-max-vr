@@ -96,3 +96,7 @@ numbers, with its own test).
 
 Traps known from other work: change the table where it is written last (nothing after us may write it again); a row is "rest pose undone, then the bone now", so
 a new place for the bone needs the rest pose of step 1; `row_major`, points as columns.
+
+**Two loose ends explained (2026-12-28, afternoon).** The jitter recorder says "66 to 74% of pose reads returned the same pose": my test script sends about 71
+head positions a second while about 172 pictures were drawn, so more than half of the reads must repeat `[inferred-static]`; it is not a fault of the mod. The saw-teeth in the car's
+shadow edges came from the ground being drawn from the wrong spot (F-745) and are gone with it `[verified-live, simulator, n=1]`.
