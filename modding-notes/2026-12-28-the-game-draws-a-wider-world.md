@@ -16,7 +16,7 @@ outside its own camera's view. That view was 80 degrees across on foot, so a hea
   walking (`shared_w=1.18090`): 18 cameras, all 45, then the stronghold camera's own `set_fov` script. The reader found the
   reason in the files `[inferred-static]`: 14 walking cameras end with a step that always plays a small clip
   (`sk999_cmbt_shake_idle.ban` when nothing shakes), and each of the six shake clips carries its own angle, 51, applied last.
-  See `engine-research/inbox/2026-12-28-mod-reader-on-foot-fov-script.md`.
+  See `dev-archive/recon/2026-12-28-the-world-stays-whole/reader/2026-12-28-mod-reader-on-foot-fov-script.md`.
 - **The controller hands showed without looking down** in the wide driving view `[verified-live 2026-12-28, n=1]`.
 
 ## The picture before, on foot, simulator, 80 degrees across (b009)
@@ -62,7 +62,7 @@ The six shake clips with 130 in them, put into `dropzone/animations/cameras/sk99
   which is the steering wheel there. The walking cameras now get 129 degrees and the car's 130, and the mod tells them apart by the
   lens (`fp_foot_step`).
 - The six cameras Max walks with: `max_top_speed` 3.3 to 6.6, `angular_damping` 6 to 0 (reader:
-  `engine-research/inbox/2026-12-28-mod-reader-camera-turn-speed.md`).
+  `dev-archive/recon/2026-12-28-the-world-stays-whole/reader/2026-12-28-mod-reader-camera-turn-speed.md`).
 
 Read live `[verified-live 2026-12-28, n=1 run]`: "resting" while Max is seated, awake the moment he stands (lens 0.26794); an instant
 90 degree snap is whole on the ground again in 0.35 s, no swing past; turning smoothly 60 degrees each way (peak 63 degrees a second)
@@ -91,7 +91,7 @@ stick (a full circle in 3 s) all right. Max's own shadow lies at his feet.
 - **The "dark dust puff" that stood still in the picture was smoke far behind the buggy**: the same fault, the same fix.
 - **Fog behind the game's camera** (also b018) `[verified-numerically]`: past 90 degrees the fog took the opposite direction for the sky.
   Not seen as a fault since b017, so no before and after picture.
-- Reader's note: `engine-research/inbox/2026-12-28-mod-reader-the-sun-and-flares.md` (also why the old pass table missed 16 names).
+- Reader's note: `dev-archive/recon/2026-12-28-the-world-stays-whole/reader/2026-12-28-mod-reader-the-sun-and-flares.md` (also why the old pass table missed 16 names).
 - **Corrected the same day:** the line here said the right stick does not turn the camera in the parked buggy. It does, all the way
   round, parked and driving (about 258 deg/s at full stick). `[verified-live 2026-12-28, n=3]` That test ran with another window in
   front, and the game takes the pad only while its own window is the active one.
@@ -172,7 +172,7 @@ the old code and passes on the fix `[verified-numerically]`.
 
 It stays under 180 degrees, so what is straight behind Max never comes back this way. That is why the steer above was needed. The
 other route, opening the culling planes in the game's code, was not needed: the code is scrambled in the exe
-(`engine-research/inbox/2026-12-28-mod-reader-culling-frustum.md`).
+(`dev-archive/recon/2026-12-28-the-world-stays-whole/reader/2026-12-28-mod-reader-culling-frustum.md`).
 
 ## Seen on the way, still to do
 

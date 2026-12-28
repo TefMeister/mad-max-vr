@@ -12,6 +12,6 @@ else
   # The title's picture changes from start to start, so nothing is compared: A on the title, A on RESUME GAME (it stands first), harmless while loading.
   L="$G/madmax_vr_proxy_log.txt"; N=$(stat -c %s "$L")
   python $T/backstage/backstage.py pad send quit >/dev/null 2>&1
-  for i in $(seq 1 60); do up || { echo "game gone"; break; }; tail -c 30000 "$L" | grep -a "car at -\?[0-9]" | tail -1 | cut -c1-120 | grep . && break; python "$(dirname "$0")/padbtn.py" a 0.3 >/dev/null 2>&1; sleep 3; done
+  for i in $(seq 1 60); do up || { echo "game gone"; break; }; tail -c 30000 "$L" | grep -a "car at -[1-9]" | tail -1 | cut -c1-120 | grep . && break; python "$(dirname "$0")/padbtn.py" a 0.3 >/dev/null 2>&1; sleep 3; done
 fi
 date +%T

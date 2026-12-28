@@ -18,7 +18,7 @@
 - Distinctive file formats / build tags / symbol naming: not yet investigated (asset archive formats). **Noted (external-research): a Mad Max-specific asset toolkit exists — Gibbed.MadMax + Mad Manager — but the generic Just Cause/Apex-Engine community tooling ecosystem (apex-tools-launcher, deca, jc-model-renderer, etc.) explicitly does NOT cover Mad Max; don't assume it transfers.** Not urgent for the camera/VR work either way.
 
 ## 3. Binary & memory
-- 32/64-bit, size, module base, ASLR behaviour (stable base? relocations?): **64-bit (PE32+, `coff-x86-64`)** — unlike Burnout Paradise (32-bit); any proxy DLL must be built for the x86_64 target. 73.3 MB on disk. Relocations stripped per file characteristics. Linker timestamp Oct 22 2015 (close to original release — see §4 for why this is a relevant data point). Unusual non-standard section names (`.data1`, `.trace`, `.xcode`, `.xpdata`, `.xtext`, `.sbss`) — `.xpdata` alone is ~69.9 MB (the bulk of the file), marked as `DATA` not executable `TEXT`; most likely embedded game data bundled directly in the exe rather than obfuscation (see §4 for why this project currently reads these names as *not* Denuvo-related, unlike the superficially similar-looking `.trace` blob found in Burnout Paradise).
+- 32/64-bit, size, module base, ASLR behaviour (stable base? relocations?): **64-bit (PE32+, `coff-x86-64`)** — unlike Burnout Paradise (32-bit); any proxy DLL must be built for the x86_64 target. 73.3 MB on disk. Relocations stripped per file characteristics. Linker timestamp Oct 22 2015 (close to original release — see §4 for why this is a relevant data point). Unusual non-standard section names (`.data1`, `.trace`, `.xcode`, `.xpdata`, `.xtext`, `.sbss`) — `.xpdata` alone is ~69.9 MB (the bulk of the file), marked as `DATA` not executable `TEXT`; most likely embedded game data bundled directly in the exe rather than obfuscation (see §4 for why this project currently reads these names as *not* Denuvo-related, unlike the superficially similar-looking `.trace` blob found in Burnout Paradise). **Corrected 2026-12-28:** `.xpdata` is not embedded game data but the game's own CODE, stored scrambled (`+1B38010` to about `+328BB00`) and unscrambled at start; plain in the file are the constants, class names, method tables and function bounds `[measured]`.
 - Renderer API (D3D11/12, DXGI, GL, Vulkan) with evidence: **Direct3D 11 confirmed, and confirmed to be the ONLY shipped renderer.** Static imports include both `d3d11.dll` and `d3d9.dll` alongside `dxgi.dll`; the literal string `D3D11CreateDevice` is present, `CreateDXGIFactory1` specifically (not the plain `CreateDXGIFactory`) is the DXGI entry point actually called. **Developer interviews (external-research, 2026-08-25) confirm D3D11 shipped as the sole PC renderer** — a D3D12 pipeline existed only as unshipped, experimental R&D at the time, so §5 onward should assume D3D11 only, not entertain a DX12 path. The `d3d9.dll` static import's purpose is unconfirmed (vestigial/utility-only is the working assumption; not yet verified live).
 - Developer console / cvar system present? how opened?: **Yes — a real developer console system exists.** Exe strings show an `IConsoleCommand` class (`.?AVIConsoleCommand@Base@@`) and literal help text: *"Search the Console documentation... for the console commands: 'invoke', 'set', 'get', 'variable_list', 'function_list'"*. How it's opened in-game is not yet confirmed (untested live) — candidate for the first live session alongside the native Capture Mode (see §6/§9).
 
@@ -1228,3 +1228,30 @@ Note: `modding-notes/2026-10-15-lm-the-light-turns-with-the-head.md`.
   stick drove the car left; the menu button held opened the pause menu (START); Quest X closed it (pad B)
   `[verified-live 2026-12-05, n=1]`. Offline `test/xr/pad_test.c` 15/15, a planted swap caught.
 - No D-pad in this map (The Darkness's b009 had none either); Mad Max's D-pad items wait for a design.
+
+## 2026-12-28 (`/lm`, Build PC, simulator, one reader): the world stays whole; where the view, Max and the car come from
+
+Story and numbers: `modding-notes/2026-12-28-the-game-draws-a-wider-world.md`. The reader's six notes in full:
+`dev-archive/recon/2026-12-28-the-world-stays-whole/reader/`.
+
+- **Why the world vanished:** the game only draws what its own chase camera sees; nothing we put in the eye's matrix changes that
+  `[verified-live]`. Two cures together: a wider game view, and the game's camera turned with the head through the pad's right stick.
+- **Where the field of view is set:** the `fov` (degrees up and down) of each `CCameraObject` in `global_cameras.blo`, loaded loose from
+  `dropzone/global/`. On foot six camera-shake clips (`float_fov`, constant 51) write it LAST and win; driving cameras have no such step
+  `[verified-live]`. Built by `tools/wide_cameras.py`. The lens: `shared_w = (9/16)/tan(v/2)` with the engine's own fast sine
+  `[measured, five of five values]`. Take-downs, parries, squeezing and eating carry their own angle (32 to 51) `[inferred-static]`.
+- **How fast the camera turns:** `max_top_speed`, `angular_damping`, `acceleration_speed` in the same file, and a run-up of 0.64 s in the
+  script. In the car `scripts/camera/vehicle_driving` pulls the view back behind the car above 7 m/s once the stick has rested longer than
+  `auto_align_timer` `[measured, bytecode]`.
+- **The culling code itself was not found:** no byte pattern for the planes; the best place to start is `CInCameraFrustum`'s test at
+  `+1CA89B0` `[inferred-static]`. Not needed for now.
+- **Sun disc, smoke and dust** read their matrix from a 384-byte buffer, the sky from the eye's shift: fixed in b017 and b018 `[verified-live]`.
+- **The game writes its camera twice in most pictures** (560 of 640): take the eye once a picture `[measured]`.
+- **Max's place** moves 30 times a second (15 cm steps at a run); **the car's**: `[exe+0x17ff3b0]` = `CCar`, `+0x208` its 4x4 at 30 a second,
+  `[CCar+0x770]+0x30` three copies of the DRAWN 4x4, one written with every picture in turn `[verified-live, n=4 starts]`.
+- **The pad** is only read while the game's window is active; b019 (`src/xr/mxr_focus.c`) lifts that in VR `[verified-live, n=1]`.
+- **Interface:** 28 pixel shaders (`gui*`, `3dtext*`, `video`, `alphamask`, `2dtex*`) draw the map, gauges, prompts and menus;
+  `dev-archive/recon/2026-12-28-the-map-and-gauges/THE-HUD.md`. `blurscale` is the same code as `decal`, `openhdr` as `open` `[measured]`.
+- First person also switches on in the title scene; seen, harmless so far.
+- **Dead ends of the day:** a place found through the engine's recycled list links or at a fixed distance from an object is one run's luck:
+  a way counts only after a restart AND a long drive. Smoothing the eye towards the game's camera on foot drags it 15 cm when he stands.
