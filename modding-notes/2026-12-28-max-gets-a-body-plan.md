@@ -1,0 +1,39 @@
+# Max gets a body: what is there, and the plan (MM-015, 2026-12-28)
+
+Asked for by Tefa: a body with proper hands, movements for walking, running and turning, and arms that follow the controllers. Named as possible
+tools: Meshy, Forge2, presidentkoopa's Avatar for Doom.
+
+## What was found
+
+- **The game draws all of Max already, with every movement.** Our `hide 0.4` had switched him off because the eye sat inside his collar. With `hide 0`:
+  jacket, straps, harness, arms, hands and legs, lit by the game; no head seen from inside. Pictures: `dev-archive/recon/2026-12-28-max-has-a-body/`
+  (eye at 1.68 m, then 14 and 20 cm further forward) `[verified-live 2026-12-28, n=1, simulator, standing still beside the car]`.
+- **His bones pass by as a plain table.** Every character vertex shader (`character*`: 2, 4 or 8 bones a point; also the depth and shadow one,
+  `characterdepth*`) reads `cb4 = row_major float3x4 MatrixPalette[256]` at VS b4; the velocity one also `PrevMatrixPalette[256]` at b5. `cb3` holds the
+  object's own matrices (rows 0 to 3 to the screen, 4 to 7 to the world), which the mod edits already `[measured, shader bundle]`.
+- Tables seen bound: 480, 624, 912, 1392, 1536, 3792, 7632, 8064, 8112, 8208, 9024 and 12288 bytes = 10 to 256 bones of 48 bytes `[measured, logs]`. So
+  each mesh part probably has its own short list of bones `[inferred]`.
+
+## The choice
+
+| Way | Good | Bad |
+| --- | --- | --- |
+| **Max's own body, our arms** (proposed) | all movements come with it (walk, run, turn, climb, fight, drive); the game's light and shadow; nothing of the game is shipped; no credits | we must learn which bone is which; the game sometimes wants the arms itself |
+| A new body (Meshy or Forge2) drawn by us | looks however we like | every movement has to be made and matched to the game; drawn over the finished picture, so no game light, no shadow, never behind anything |
+| presidentkoopa's Avatar as it is | proven in Doom | written in Doom's script language for models in stiff pieces: it cannot run here; its ideas can be rebuilt in our words |
+
+The arm maths is ours already, in plain C++: `two_bone`, `limb_basis` in the Ashes body rig (`ashes-2063-weapons/engine/body_rig.h`, with its test).
+
+## Steps, each one seen working before the next
+
+1. **Which bone is which** (no game needed): Max's skeleton and his mesh parts from the game's own archives (`tools/wide_cameras.py` reads them): names or name
+   hashes, parents, rest pose, and each part's list of bones. If the files do not give it up: wiggle one row of the table live and look.
+2. **A probe**: log the character draws near Max's root (shader name, table size, order), dump one set of tables, match with step 1.
+3. **The eye on his neck**, his head and the inside of the collar left out. The table gives his drawn place too, so this may replace the glide on foot.
+4. **Arms**: shoulder from his bones, wrist at the controller, elbow by our solver; both tables (now and previous), all shaders alike.
+5. **Fingers**: open, closed, pointing, by grip and trigger. The floating hands go.
+6. **When the game wants his arms** (punches, climbing, the wheel, a gun, take-downs): hand them over softly and take them back.
+7. Only what is then still missing gets a model of our own (Meshy or Forge2), for example a cover for the neck.
+
+Traps known from other work: change the table where it is written last (nothing after us may write it again); a row is "rest pose undone, then the bone now", so
+a new place for the bone needs the rest pose of step 1; `row_major`, points as columns.
