@@ -1300,6 +1300,6 @@ turns grainy, at 0.54 m he is gone and most of his draws stop; from 0.98 m he is
 no arms while the head whipped about. Cause: `fade_out_player` (property hash 08d1263c) = 1 in the `CCameraCollisionModifier` of the 18
 walking cameras in `global_cameras.blo`; the 18 car cameras ship with 0. `tools/wide_cameras.py` now writes 0 there: 18 bytes differ, nothing
 else `[measured]`. After it: 334 pictures, camera at 0.54 m many times, none without arms `[verified-live 2026-12-28, n=1 run, simulator]`.
-Names, offsets and what it is NOT (`CFadeComponent` is for mines and stronghold parts): `inbox/2026-12-28-mod-reader-the-player-fades-near-the-camera.md`.
+Names, offsets and what it is NOT (`CFadeComponent` is for mines and stronghold parts): `dev-archive/recon/2026-12-28-max-has-a-body/he-dissolves/READER-the-player-fades-near-the-camera.md`.
 In the picture: PS b1 (672 bytes) byte 28 = `AlphaFade`, 1 = all there; byte 16 = `LodFade`. Tools: `dev-archive/recon/2026-12-28-max-has-a-body/`
 (`dark-sand/` with the archived sun probe, `he-dissolves/`).
