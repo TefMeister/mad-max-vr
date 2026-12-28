@@ -11,3 +11,4 @@ One line per idea, so nothing is offered twice.
 - 2026-10-14 chosen `all-games--a-hand-and-body-poser-like-emv-engine-s-for-our-other-third-person-gam` - A hand and body poser like EMV Engine's, for our other third-person games
 - 2026-12-05 dropped `all-games--left-and-right-handed-profiles` - Left- and right-handed profiles
 - 2026-12-05 chosen `all-games--vr-comfort-options` - VR comfort options
+- 2026-12-28 chosen `all-games--vr-comfort-options-id-re8-325` - VR comfort options `[ID RE8-325]`
