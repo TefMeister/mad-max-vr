@@ -81,8 +81,17 @@ stick (a full circle in 3 s) all right. Max's own shadow lies at his feet.
   head's turn alone (`headk_for` in `cbfp_headk.c`; live switch `sky_turn 0|1` in `madmax_vr_fp.txt`). Whole and blue in all six
   directions on foot and in the buggy. It also explains `sky=0` in the log: the sky edit in `cbfp_scr.c` leaves camera matrices to the
   per-object edit, which had them all along.
-- **The sun's disc still slides** `[measured]`: its place across the picture fits the game's own lens, not ours (26, 68, -20 and -63 degrees
-  with the head at 0, 45 left, 45 right and 90 right).
+- **The sun's disc is an ordinary particle, and no ordinary particle followed the eye. Fixed in b018** `[verified-live 2026-12-28, n=2 runs]`.
+  Before: its place across the picture fitted the game's own lens and camera (26, 68, -20 and -63 degrees with the head at 0, 45 left,
+  45 right and 90 right). Every dust, smoke and fire sprite reads its screen matrix from a 384-byte buffer (vertex slot b1, registers
+  0 to 3) that our edit left out since 2026-10-11, because the fog's pixel buffer has the same width. The edit now takes such a buffer
+  only when it holds this frame's camera with this frame's lens (`po384_is_camera`); the fog and the flare sprites are left alone. First
+  proven without a build (the switch file `madmax_vr_384.txt`: the disc jumped to its place). In b018, seven views from the parked buggy
+  (head 20 to 60 degrees right, 0 to 15 up) all fit ONE direction, 47.2 right and 38.7 up, to 0.1 degree (`sun_fit.py`).
+- **The "dark dust puff" that stood still in the picture was smoke far behind the buggy**: the same fault, the same fix.
+- **Fog behind the game's camera** (also b018) `[verified-numerically]`: past 90 degrees the fog took the opposite direction for the sky.
+  Not seen as a fault since b017, so no before and after picture.
+- Reader's note: `engine-research/inbox/2026-12-28-mod-reader-the-sun-and-flares.md` (also why the old pass table missed 16 names).
 - **In the parked buggy the right stick does not turn the camera** (9 s at full stick), so the walking steer cannot be copied there as it is.
 
 ## A mistake of ours, fixed
@@ -97,9 +106,9 @@ the old code and passes on the fix `[verified-numerically]`.
   Three new self-test checks; the whole self-test passes (289 checks) `[compile-verified]`.
 - `proxy-dxgi/tools/wide_cameras.py`: makes the camera file from the player's OWN installed game (`--fov`, `--list`,
   `--remove`). Its output is byte for byte the file tested by hand. The camera file itself is never uploaded.
-- `src/cbfp_fpyaw.c` with 12 new checks (self-test 301, pad test 32, all pass).
+- `src/cbfp_fpyaw.c` with 12 new checks (self-test 309, pad test 32, all pass).
 - Builds (saved, feature MM-011): b010 (file in the wrong folder), b011 (right folder), b012 (set_fov script too), b013 (steer, wrong way), b014 (steer
-  right), b015 (shake clips too), b016 (steer rests in the car, faster camera), b017 (sky, streak off).
+  right), b015 (shake clips too), b016 (steer rests in the car, faster camera), b017 (sky, streak off), b018 (sun, dust, smoke).
 
 ## What a wider view cannot do
 
