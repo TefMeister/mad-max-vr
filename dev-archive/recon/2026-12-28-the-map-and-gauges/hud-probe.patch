@@ -1,0 +1,448 @@
+diff --git a/build.sh b/build.sh
+index a621f1a..efbc386 100644
+--- a/build.sh
++++ b/build.sh
+@@ -28,7 +28,7 @@ mkdir -p build
+ "$CC" -shared -O2 -Wall -Wextra -Wno-missing-field-initializers -fms-extensions \
+     -o build/dxgi.dll \
+     src/proxy.c src/cbfp.c src/cbfp_census.c src/cbfp_stereo.c src/cbfp_report.c \
+-    src/cbfp_hooks.c src/cbfp_hotkeys.c src/cbfp_ao.c src/cbfp_prev.c src/cbfp_fill.c src/cbfp_mvo.c src/cbfp_clipmat.c src/cbfp_headk.c src/cbfp_ray.c src/cbfp_pguard.c src/cbfp_ptramp.c src/cbfp_dof.c src/cbfp_pass.c src/cbfp_draws.c src/cbfp_scr.c \
++    src/cbfp_hooks.c src/cbfp_hotkeys.c src/cbfp_ao.c src/cbfp_prev.c src/cbfp_fill.c src/cbfp_mvo.c src/cbfp_clipmat.c src/cbfp_headk.c src/cbfp_ray.c src/cbfp_pguard.c src/cbfp_ptramp.c src/cbfp_dof.c src/cbfp_pass.c src/cbfp_draws.c src/cbfp_hudprobe.c src/cbfp_scr.c \
+     src/cbfp_fp.c src/cbfp_fpyaw.c src/cbfp_fpcar.c src/cbfp_cartrace.c src/mm_fp_provider.c src/mm_car_provider.c \
+     src/xr/mxr.c src/xr/mxr_eyes.c src/xr/mxr_eyes_lock.c src/xr/mxr_eyes_ring.c src/xr/mxr_ring.c src/xr/mxr_format.c \
+     src/xr/mhead.c src/xr/mmxr_glue.c src/xr/mxr_ctl.c src/xr/mxr_pad.c src/xr/mxr_focus.c src/xr/mxr_hands.c src/hands/mmh_math.c src/hands/mmh_rig.c \
+diff --git a/src/cbfp.h b/src/cbfp.h
+index 6451ca4..add860b 100644
+--- a/src/cbfp.h
++++ b/src/cbfp.h
+@@ -52,5 +52,6 @@ void cbfp_stereo_cycle_path(void);  /* NUMPAD0: per-object -> shared -> both   *
+ void cbfp_request_readback(void);   /* NUMPAD./DEL: did our bytes survive?     */
+ void cbfp_poll_look(const char *path); /* worker, ~1/s: madmax_vr_look.txt = a head pose (2026-10-12) */
+ void cbfp_poll_fp(const char *path);   /* worker, ~1/s: madmax_vr_fp.txt = first person on foot (2026-11-27) */
++void cbfp_poll_hud(const char *path);  /* worker, ~1/s: madmax_vr_hud.txt = list one frame's draws (cbfp_hudprobe.c) */
+ 
+ #endif /* CBFP_H */
+diff --git a/src/cbfp_draws.c b/src/cbfp_draws.c
+index 4097a01..92c6726 100644
+--- a/src/cbfp_draws.c
++++ b/src/cbfp_draws.c
+@@ -47,6 +47,7 @@ static HRESULT STDMETHODCALLTYPE hk_CreatePixelShader(ID3D11Device *This, const
+     if (SUCCEEDED(hr) && out && *out) {
+         dof_on_create(code, len, *out);
+         pass_on_create(code, len, *out);   /* cbfp_pass.c: the full-screen pass census */
++        hudp_on_create(code, len, *out);   /* cbfp_hudprobe.c: every shader keeps the start of its checksum */
+     }
+     return hr;
+ }
+@@ -77,6 +78,7 @@ static void STDMETHODCALLTYPE hk_PSSetShader(ID3D11DeviceContext *This, ID3D11Pi
+ /* Every draw: 1 = leave it out (named in madmax_vr_skip.txt); otherwise the composite edit runs first. */
+ static int before_draw(ID3D11DeviceContext *This, int method) {
+     g_dm_calls[method]++;
++    if (g_hudp_live) hudp_draw(This, method);   /* cbfp_hudprobe.c: one frame on request, off otherwise */
+     if (pass_before_draw()) return 1;
+     if (g_dof_current) dof_before_draw(This);
+     return 0;
+diff --git a/src/cbfp_hooks.c b/src/cbfp_hooks.c
+index 245f6b8..ac0e496 100644
+--- a/src/cbfp_hooks.c
++++ b/src/cbfp_hooks.c
+@@ -597,6 +597,7 @@ static HRESULT STDMETHODCALLTYPE hk_Present(IDXGISwapChain *This, UINT SyncInter
+     if (guard == PG_RUN && g_ready && mmxr_game_present(This, Flags)) {
+         game = 1;
+         EnterCriticalSection(&g_cs);
++        hudp_present(This, g_frame);   /* before the bridge: its hand pass and copies are not the game's */
+         mmxr_on_game_present(This);
+         end_frame();
+         LeaveCriticalSection(&g_cs);
+diff --git b/src/cbfp_hudprobe.c b/src/cbfp_hudprobe.c
+new file mode 100644
+index 0000000..9b446de
+--- /dev/null
++++ b/src/cbfp_hudprobe.c
+@@ -0,0 +1,248 @@
++/* cbfp_hudprobe.c -- HOW THE GAME DRAWS ITS MAP, GAUGES, PROMPTS AND MENUS: one frame's draws, written to the log
++ * (2026-12-28, /lm reader). A measuring tool: it changes nothing the game draws.
++ *
++ * madmax_vr_hud.txt beside the exe, one line, read once a second:
++ *   <any word>    the word is new: the next frame is listed once, under that word (play, map, pause, ...)
++ *   auto <s>      a list every <s> seconds: for the legal screens, the title and the loading picture
++ * No file = off (one test of a flag per draw).
++ *
++ * Draws in a row that share shader, target and states make one line. A shader is named by the pass table when it is in
++ * there (every gui*, 3dtext*, video, alphamask and full-screen pass is), else by the first 32 bits of its checksum, kept
++ * on the shader itself (SetPrivateData).
++ *   rt   BACK = the picture that is presented, by its resource; then size, the texture's format and the VIEW's format
++ *   flat/persp/none   what the draw's matrix is (VS b1, w column 0 / not / no 64-byte buffer): route (a) needs the
++ *        shader names only, but a GUI shader with a perspective matrix is an icon IN the world
++ *   gamma             PS b2[1].x, the power the GUI shaders put on their colour
++ *   reads             a texture the draw samples that was itself drawn earlier in this frame (slot, pointer): this is how
++ *                     a HUD drawn into a texture of its own first, or the round mask of the minimap, shows itself
++ * CopyResource and ResolveSubresource are not seen here (no hook on them). */
++#include "cbfp_internal.h"
++
++#define HUDP_FILE        "madmax_vr_hud.txt"
++#define HUDP_MAX_READS   600          /* constant-buffer read-backs a frame (each one waits for the GPU) */
++#define HUDP_MAX_LINES   700
++#define HUDP_CB_BYTES    256u
++#define HUDP_TARGETS     96           /* different render targets remembered in the listed frame */
++#define HUDP_SRVS        4            /* PS t0..t3 are looked at */
++static const GUID k_hudp_guid = { 0x6d6d6875, 0x6470, 0x4d61, { 0x9d, 0x01, 0x12, 0x28, 0x20, 0x26, 0x48, 0x55 } };
++
++typedef struct {
++    UINT ps; int pass; void *rt, *dsv, *reads; int reads_slot; UINT w, h; int tex_fmt, view_fmt, back, method, kind, scissor;
++    D3D11_RENDER_TARGET_BLEND_DESC blend; int depth_on, stencil_on; float vp[4];
++} HudpDraw;
++
++static volatile LONG g_hudp_ask;          /* worker -> render thread: list the next frame */
++int g_hudp_live;                          /* render thread: this frame is being listed */
++static char g_hudp_word[64];
++static ID3D11Resource *g_hudp_back;
++static ID3D11Buffer *g_hudp_staging;
++static HudpDraw g_hudp_last;
++static int g_hudp_run, g_hudp_first, g_hudp_n, g_hudp_lines, g_hudp_reads;
++static float g_hudp_m[4], g_hudp_c[4], g_hudp_gamma;
++static void *g_hudp_rt[HUDP_TARGETS];
++static int g_hudp_rts;
++
++/* after a successful CreatePixelShader */
++void hudp_on_create(const void *code, SIZE_T len, ID3D11PixelShader *ps) {
++    if (code && ps && len >= DXBC_HEADER_BYTES) ID3D11PixelShader_SetPrivateData(ps, &k_hudp_guid, 4, (const char *)code + 4);
++}
++
++/* The first bytes of a constant buffer, through a staging copy. 0 = none bound / cannot. */
++static UINT hudp_read(ID3D11DeviceContext *ctx, ID3D11Buffer *b, float out[HUDP_CB_BYTES / 4]) {
++    D3D11_BUFFER_DESC d;
++    D3D11_MAPPED_SUBRESOURCE m;
++    D3D11_BOX box = { 0, 0, 0, 0, 1, 1 };
++    UINT n = 0;
++    memset(out, 0, HUDP_CB_BYTES);
++    if (!b || g_hudp_reads >= HUDP_MAX_READS) return 0;
++    ID3D11Buffer_GetDesc(b, &d);
++    if (!g_hudp_staging) {
++        ID3D11Device *dev = NULL;
++        D3D11_BUFFER_DESC s;
++        memset(&s, 0, sizeof s);
++        s.ByteWidth = HUDP_CB_BYTES; s.Usage = D3D11_USAGE_STAGING; s.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
++        ID3D11DeviceContext_GetDevice(ctx, &dev);
++        if (!dev) return 0;
++        if (FAILED(ID3D11Device_CreateBuffer(dev, &s, NULL, &g_hudp_staging))) g_hudp_staging = NULL;
++        ID3D11Device_Release(dev);
++        if (!g_hudp_staging) return 0;
++    }
++    box.right = d.ByteWidth < HUDP_CB_BYTES ? d.ByteWidth : HUDP_CB_BYTES;
++    ID3D11DeviceContext_CopySubresourceRegion(ctx, (ID3D11Resource *)g_hudp_staging, 0, 0, 0, 0, (ID3D11Resource *)b, 0, &box);
++    g_hudp_reads++;
++    if (SUCCEEDED(real_Map(ctx, (ID3D11Resource *)g_hudp_staging, 0, D3D11_MAP_READ, 0, &m)) && m.pData) {
++        memcpy(out, m.pData, box.right);
++        real_Unmap(ctx, (ID3D11Resource *)g_hudp_staging, 0);
++        n = d.ByteWidth;
++    }
++    return n;
++}
++
++/* Was this resource a render target earlier in the listed frame? add = remember it. */
++static int hudp_seen(void *r, int add) {
++    int i;
++    for (i = 0; i < g_hudp_rts; i++) if (g_hudp_rt[i] == r) return 1;
++    if (add && g_hudp_rts < HUDP_TARGETS) g_hudp_rt[g_hudp_rts++] = r;
++    return 0;
++}
++
++static void hudp_reads(ID3D11DeviceContext *ctx, HudpDraw *d) {
++    ID3D11ShaderResourceView *v[HUDP_SRVS] = { NULL };
++    int i;
++    ID3D11DeviceContext_PSGetShaderResources(ctx, 0, HUDP_SRVS, v);
++    for (i = 0; i < HUDP_SRVS; i++) {
++        ID3D11Resource *r = NULL;
++        if (!v[i]) continue;
++        ID3D11ShaderResourceView_GetResource(v[i], &r);
++        if (r && !d->reads && hudp_seen(r, 0)) { d->reads = r; d->reads_slot = i; }
++        if (r) ID3D11Resource_Release(r);
++        ID3D11ShaderResourceView_Release(v[i]);
++    }
++}
++
++static int hudp_is_gui(int pass) {
++    const char *n = pass < 0 ? "" : pass_name(pass);
++    return strncmp(n, "gui", 3) == 0 || strncmp(n, "3dtext", 6) == 0;
++}
++
++static void hudp_flush(void) {
++    const HudpDraw *d = &g_hudp_last;
++    const D3D11_RENDER_TARGET_BLEND_DESC *b = &d->blend;
++    static const char *const kind[] = { "none", "flat", "persp", "unread" };
++    char name[80], reads[48];
++    if (!g_hudp_run) return;
++    if (d->pass >= 0) snprintf(name, sizeof name, "%s", pass_name(d->pass)); else snprintf(name, sizeof name, "ps:%08x", d->ps);
++    reads[0] = 0;
++    if (d->reads) snprintf(reads, sizeof reads, " reads t%d %p", d->reads_slot, d->reads);
++    if (g_hudp_lines++ < HUDP_MAX_LINES)
++        log_msg("hudp %d-%d x%d m%d %s rt=%s %p %ux%u fmt %d view %d%s%s | blend %d %d/%d op%d a %d/%d op%d mask %x | depth %s%s%s | "
++                "%s%s at %.3f %.3f scale %.4f %.4f | c0 %.2f %.2f %.2f %.2f gamma %.3f | vp %.0f %.0f %.0fx%.0f",
++                g_hudp_first, g_hudp_first + g_hudp_run - 1, g_hudp_run, d->method, name, d->back ? "BACK" : d->rt ? "tex" : "none",
++                d->rt, d->w, d->h, d->tex_fmt, d->view_fmt, d->scissor ? " SCISSOR" : "", reads, b->BlendEnable, b->SrcBlend, b->DestBlend,
++                b->BlendOp, b->SrcBlendAlpha, b->DestBlendAlpha, b->BlendOpAlpha, b->RenderTargetWriteMask,
++                d->dsv ? "bound" : "no", d->depth_on ? " test" : "", d->stencil_on ? " STENCIL" : "", kind[d->kind], g_hudp_run > 1 ? " (first)" : "",
++                (double)g_hudp_m[2], (double)g_hudp_m[3], (double)g_hudp_m[0], (double)g_hudp_m[1], (double)g_hudp_c[0], (double)g_hudp_c[1],
++                (double)g_hudp_c[2], (double)g_hudp_c[3], (double)g_hudp_gamma, (double)d->vp[0], (double)d->vp[1], (double)d->vp[2], (double)d->vp[3]);
++    g_hudp_run = 0;
++}
++
++/* Every draw, before it runs (cbfp_draws.c before_draw), the immediate context only. */
++void hudp_draw(ID3D11DeviceContext *ctx, int method) {
++    HudpDraw d;
++    ID3D11PixelShader *ps = NULL;
++    ID3D11RenderTargetView *rtv = NULL;
++    ID3D11DepthStencilView *dsv = NULL;
++    ID3D11BlendState *bs = NULL;
++    ID3D11DepthStencilState *ds = NULL;
++    ID3D11RasterizerState *rs = NULL;
++    ID3D11Buffer *cb = NULL;
++    D3D11_VIEWPORT vp[D3D11_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE];
++    float m[HUDP_CB_BYTES / 4], c[HUDP_CB_BYTES / 4], t[HUDP_CB_BYTES / 4], factor[4];
++    UINT n = 4, mask, ref, nvp = 1;
++    if (!g_hudp_live || (g_draw_immediate && ctx != g_draw_immediate)) return;
++    memset(&d, 0, sizeof d); memset(m, 0, sizeof m); memset(c, 0, sizeof c); memset(t, 0, sizeof t);
++    d.method = method;
++    d.pass = g_pass_current;                            /* the table's number for the bound shader, -1 = not in it */
++    ID3D11DeviceContext_PSGetShader(ctx, &ps, NULL, NULL);
++    if (ps) { if (FAILED(ID3D11PixelShader_GetPrivateData(ps, &k_hudp_guid, &n, &d.ps))) d.ps = 0; ID3D11PixelShader_Release(ps); }
++    ID3D11DeviceContext_OMGetRenderTargets(ctx, 1, &rtv, &dsv);
++    d.dsv = dsv;
++    if (rtv) {
++        ID3D11Resource *r = NULL;
++        D3D11_RENDER_TARGET_VIEW_DESC vd;
++        D3D11_RESOURCE_DIMENSION dim;
++        ID3D11RenderTargetView_GetDesc(rtv, &vd);
++        d.view_fmt = (int)vd.Format;
++        ID3D11RenderTargetView_GetResource(rtv, &r);
++        if (r) {
++            d.rt = r; d.back = r == g_hudp_back;
++            ID3D11Resource_GetType(r, &dim);
++            if (dim == D3D11_RESOURCE_DIMENSION_TEXTURE2D) {
++                D3D11_TEXTURE2D_DESC td;
++                ID3D11Texture2D_GetDesc((ID3D11Texture2D *)r, &td);
++                d.w = td.Width; d.h = td.Height; d.tex_fmt = (int)td.Format;
++            }
++            ID3D11Resource_Release(r);
++        }
++        ID3D11RenderTargetView_Release(rtv);
++    }
++    if (dsv) ID3D11DepthStencilView_Release(dsv);
++    hudp_reads(ctx, &d);
++    if (d.rt) hudp_seen(d.rt, 1);
++    ID3D11DeviceContext_OMGetBlendState(ctx, &bs, factor, &mask);
++    if (bs) { D3D11_BLEND_DESC bd; ID3D11BlendState_GetDesc(bs, &bd); d.blend = bd.RenderTarget[0]; ID3D11BlendState_Release(bs); }
++    else d.blend.RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
++    ID3D11DeviceContext_OMGetDepthStencilState(ctx, &ds, &ref);
++    d.depth_on = 1;
++    if (ds) { D3D11_DEPTH_STENCIL_DESC dd; ID3D11DepthStencilState_GetDesc(ds, &dd); d.depth_on = dd.DepthEnable; d.stencil_on = dd.StencilEnable; ID3D11DepthStencilState_Release(ds); }
++    if (!dsv) d.depth_on = d.stencil_on = 0;
++    ID3D11DeviceContext_RSGetState(ctx, &rs);
++    if (rs) { D3D11_RASTERIZER_DESC rd; ID3D11RasterizerState_GetDesc(rs, &rd); d.scissor = rd.ScissorEnable; ID3D11RasterizerState_Release(rs); }
++    memset(vp, 0, sizeof vp);
++    ID3D11DeviceContext_RSGetViewports(ctx, &nvp, vp);
++    d.vp[0] = vp[0].TopLeftX; d.vp[1] = vp[0].TopLeftY; d.vp[2] = vp[0].Width; d.vp[3] = vp[0].Height;
++    d.kind = 3;
++    if (!d.depth_on || hudp_is_gui(d.pass)) {           /* the HUD and the screen passes: worth the read-back */
++        ID3D11DeviceContext_VSGetConstantBuffers(ctx, 1, 1, &cb);
++        d.kind = hudp_read(ctx, cb, m) < 64 ? 0 : is_flat_matrix(m) ? 1 : 2;
++        if (cb) { ID3D11Buffer_Release(cb); cb = NULL; }
++        ID3D11DeviceContext_PSGetConstantBuffers(ctx, 1, 1, &cb);
++        hudp_read(ctx, cb, c);
++        if (cb) { ID3D11Buffer_Release(cb); cb = NULL; }
++        ID3D11DeviceContext_PSGetConstantBuffers(ctx, 2, 1, &cb);
++        if (hudp_read(ctx, cb, t) < 32) t[4] = 0;
++        if (cb) ID3D11Buffer_Release(cb);
++    }
++    if (g_hudp_run && memcmp(&d, &g_hudp_last, sizeof d) != 0) hudp_flush();
++    if (!g_hudp_run) {
++        g_hudp_last = d; g_hudp_first = g_hudp_n;
++        g_hudp_m[0] = m[0]; g_hudp_m[1] = m[5]; g_hudp_m[2] = m[12]; g_hudp_m[3] = m[13];
++        memcpy(g_hudp_c, c, sizeof g_hudp_c); g_hudp_gamma = t[4];
++    }
++    g_hudp_run++;
++    g_hudp_n++;
++}
++
++/* The game's Present, before the real one (hk_Present). back = the swapchain's buffer 0 (not kept). */
++void hudp_present(IDXGISwapChain *sc, unsigned long frame) {
++    if (g_hudp_live) {
++        hudp_flush();
++        log_msg("hudp ---- %s frame %lu PRESENT after %d draws, %d lines%s, %d buffers read", g_hudp_word, frame, g_hudp_n, g_hudp_lines,
++                g_hudp_lines > HUDP_MAX_LINES ? " (THE REST LEFT OUT)" : "", g_hudp_reads);
++        g_hudp_live = 0;
++    }
++    if (!InterlockedExchange(&g_hudp_ask, 0)) return;
++    g_hudp_back = NULL;
++    if (sc && SUCCEEDED(IDXGISwapChain_GetBuffer(sc, 0, &IID_ID3D11Resource, (void **)&g_hudp_back)) && g_hudp_back)
++        ID3D11Resource_Release(g_hudp_back);            /* compared, never used */
++    g_hudp_n = g_hudp_lines = g_hudp_reads = g_hudp_run = g_hudp_rts = 0;
++    log_msg("hudp ==== %s frame %lu: every draw until the next Present, back buffer %p", g_hudp_word, frame + 1, (void *)g_hudp_back);
++    g_hudp_live = 1;
++}
++
++/* Worker thread, once a second. text = the file's first line, NULL = no file. now_ms = GetTickCount64(). */
++void hudp_poll_text(const char *text, ULONGLONG now_ms) {
++    static char last[64];
++    static ULONGLONG at;
++    char word[64];
++    unsigned every = 0;
++    if (!text || sscanf(text, " %63s", word) != 1) { last[0] = 0; return; }
++    if (sscanf(text, " auto %u", &every) == 1 && every > 0) {
++        if (now_ms - at < every * 1000ull) return;
++    } else if (strcmp(word, last) == 0) {
++        return;
++    }
++    at = now_ms;
++    memcpy(last, word, sizeof last);
++    memcpy(g_hudp_word, word, sizeof g_hudp_word);
++    InterlockedExchange(&g_hudp_ask, 1);
++}
++
++void cbfp_poll_hud(const char *path) {
++    char text[128];
++    size_t n = 0;
++    FILE *f = fopen(path, "rb");
++    if (f) { n = fread(text, 1, sizeof text - 1, f); fclose(f); }
++    text[n] = 0;
++    hudp_poll_text(f ? text : NULL, GetTickCount64());
++}
+diff --git a/src/cbfp_internal.h b/src/cbfp_internal.h
+index 912dc6e..8aeb706 100644
+--- a/src/cbfp_internal.h
++++ b/src/cbfp_internal.h
+@@ -466,7 +466,7 @@ void dof_report(unsigned long frame);
+ extern long g_dof_comp_draws;
+ 
+ /* cbfp_pass.c (2026-10-15): which full-screen passes draw, and madmax_vr_skip.txt to leave some out. */
+-#define PASS_MAX 160
++#define PASS_MAX 200
+ extern __thread int g_pass_current;
+ extern long g_pass_created;
+ const char *pass_name(int i);
+@@ -479,6 +479,13 @@ int  pass_name_matches(const char *label, const char *pat);
+ int  pass_apply_skip_text(const char *text);
+ void pass_report(unsigned long frame);
+ 
++/* cbfp_hudprobe.c (2026-12-28): madmax_vr_hud.txt = one frame's draws to the log, to see how the HUD is drawn. */
++extern int g_hudp_live;
++void hudp_on_create(const void *code, SIZE_T len, ID3D11PixelShader *ps);
++void hudp_draw(ID3D11DeviceContext *ctx, int method);
++void hudp_present(IDXGISwapChain *sc, unsigned long frame);
++void hudp_poll_text(const char *text, ULONGLONG now_ms);
++
+ /* ---- cbfp_report.c ---- */
+ void end_frame(void);
+ 
+diff --git a/src/cbfp_pass_sums.inc b/src/cbfp_pass_sums.inc
+index 8878f3f..850f4d9 100644
+--- a/src/cbfp_pass_sums.inc
++++ b/src/cbfp_pass_sums.inc
+@@ -1,6 +1,19 @@
+ /* cbfp_pass_sums.inc -- DXBC header checksums (bytes 4..19) of the shipped full-screen pixel-shader passes,
+  * generated by tools/pass_table.py from Shaders_F.shader_bundle. A checksum two names share keeps both names. */
++    { { 0x86bb8bfcu, 0xa70d09ddu, 0x495f69fbu, 0xdecc6865u }, "2dtex1" },
+     { { 0x35bfc825u, 0x77f9cc3fu, 0xfa34d56eu, 0xc9e7d4bbu }, "2dtex1copybuffer" },
++    { { 0xa40c56cau, 0x45d1161au, 0xfd2fc929u, 0xd702e498u }, "2dtexsimple" },
++    { { 0xe1cfd3bau, 0x57336809u, 0xecfa4d41u, 0x6c011974u }, "3dtext" },
++    { { 0xe57f45b6u, 0x19f13e8bu, 0xfbb98c2cu, 0xe0283248u }, "3dtext_alphamask" },
++    { { 0xa4c43783u, 0x9aebe047u, 0xcacd5885u, 0xd8004547u }, "3dtextsdf" },
++    { { 0x9fb49ad9u, 0xf7830e7bu, 0x1896f06au, 0xbd9e1853u }, "3dtextsdf_alphamask" },
++    { { 0xf93665f3u, 0x3733979fu, 0x82874ce7u, 0x4fb3d1b2u }, "3dtextsdfoutline" },
++    { { 0xe9e2af02u, 0x74f74120u, 0x08c60579u, 0x40d66d67u }, "3dtextsdfoutline_alphamask" },
++    { { 0x6305b7fcu, 0x89294fb3u, 0x569b575eu, 0x8ed75150u }, "3dtextsdfoutlineshadow" },
++    { { 0x5c241f55u, 0xd07108e0u, 0x71d5c928u, 0xd0231062u }, "3dtextsdfoutlineshadow_alphamask" },
++    { { 0xfbc77138u, 0xd3ba78d6u, 0x000eea7du, 0x2a857d71u }, "3dtextsdfshadow" },
++    { { 0xaa203c5eu, 0x9855b399u, 0x47427691u, 0xb2aaf31du }, "3dtextsdfshadow_alphamask" },
++    { { 0xc815dc6au, 0x78a23b2du, 0x2827c10bu, 0xd259683eu }, "alphamask" },
+     { { 0x8b1ab318u, 0xef5fc20du, 0x86e42069u, 0x7c4e6aaeu }, "blackborders" },
+     { { 0xe95b6020u, 0x395c232bu, 0xf38fa450u, 0x536f85b1u }, "blur" },
+     { { 0x74e42b1au, 0x2fcad6a7u, 0x005c2e43u, 0x0389bf09u }, "blurdof" },
+@@ -102,6 +115,20 @@
+     { { 0xa9011e59u, 0xbea8797au, 0x2a709665u, 0xe6098639u }, "fogvolumecompositenear" },
+     { { 0x91823d86u, 0xaf039cb5u, 0x48ee2dabu, 0x1696ba50u }, "fxaa" },
+     { { 0x8f5d758du, 0x9626a924u, 0xa7fa96afu, 0x49e0460au }, "fxaacopybuffer" },
++    { { 0xfb29f105u, 0xac0cb8acu, 0x23a34762u, 0xa6306390u }, "gui" },
++    { { 0x2406affdu, 0x00cbd5d1u, 0x6f36d095u, 0xb84b3fb5u }, "gui_alphamask" },
++    { { 0x79edd1e8u, 0xaf13c635u, 0x6408feb5u, 0xfcf250cfu }, "gui_grayscale" },
++    { { 0x3fb2fd2cu, 0x929363c3u, 0x69b63f45u, 0x534a221du }, "gui_grayscale_alphamask" },
++    { { 0x656c7ce5u, 0xc2545a68u, 0x491dfda3u, 0x82e47be4u }, "guimultiply" },
++    { { 0xd8c65a5du, 0xec583ef2u, 0xfc733861u, 0xff32ca82u }, "guimultiply_alphamask" },
++    { { 0x5e0f9a7du, 0xcae8a268u, 0xe845b992u, 0xa481f463u }, "guiperimeter" },
++    { { 0x2abfe642u, 0x6ad8d86du, 0x21ebb902u, 0x927d260bu }, "guiperimeter_alphamask" },
++    { { 0xa395feceu, 0x2b29a61au, 0x26058404u, 0x8f558bb0u }, "guiregiontint" },
++    { { 0xde562a4cu, 0xd4718fa2u, 0x1ddb0f18u, 0xb8ce4b36u }, "guiroad" },
++    { { 0xdb8e1f90u, 0xff43a3bau, 0x5158fe6au, 0x243cc969u }, "guiroad_alphamask" },
++    { { 0xf346bc28u, 0xe5cf087cu, 0x4733bc95u, 0x06719489u }, "guiscreenshot" },
++    { { 0x57cfa43eu, 0xfeab3875u, 0x9407fc32u, 0xd371f489u }, "guiterrain" },
++    { { 0x8969fc72u, 0x23e69d54u, 0x6ac73d4eu, 0x0bdc51f3u }, "guiterrainsubmesh" },
+     { { 0xe78d792au, 0xe7783e25u, 0x08b11161u, 0x26e9417du }, "halomask" },
+     { { 0x3eb019c8u, 0x1d0d1802u, 0xd3fe2c20u, 0xdbffbe00u }, "highpass|highpass_pg|highpass_rh|highpass_u2" },
+     { { 0xdf9bdbaau, 0x96d1af4au, 0x33ee0d89u, 0xbd5d04eeu }, "lensflare" },
+@@ -143,3 +170,4 @@
+     { { 0x25402bbdu, 0x797f9954u, 0xfe09d3c4u, 0x2a46bf9bu }, "tmonly_u2" },
+     { { 0x9cbca094u, 0xf4602a39u, 0xb5ecbb78u, 0x1a7ebdb5u }, "tonemappingdisabled" },
+     { { 0x24924ad3u, 0x16df9d6du, 0xebadc39fu, 0xd3f6be94u }, "tonemappingonly" },
++    { { 0xb0ddb4ffu, 0x5be36d45u, 0x435882f7u, 0xd25c2a6cu }, "video" },
+diff --git a/src/proxy.c b/src/proxy.c
+index 2b21204..d290f7f 100644
+--- a/src/proxy.c
++++ b/src/proxy.c
+@@ -379,6 +379,8 @@ static DWORD WINAPI hotkey_thread(LPVOID unused) {
+                     cbfp_poll_look(q);   /* 2026-10-12: a head pose for the 3D camera (cbfp_headk.c) */
+                     strcpy(q, p); *(strrchr(q, '_') + 1) = 0; strcat(q, "fp.txt");
+                     cbfp_poll_fp(q);     /* 2026-11-27: first person on foot (cbfp_fp.c) */
++                    strcpy(q, p); *(strrchr(q, '_') + 1) = 0; strcat(q, "hud.txt");
++                    cbfp_poll_hud(q);    /* 2026-12-28: one frame's draws to the log (cbfp_hudprobe.c) */
+                 }
+                 if (now != was) log_msg("cbfp: the 384-byte family (InstanceConsts) is now %s the per-object edit (madmax_vr_384.txt)", now ? "IN" : "OUT of");
+                 was = now;
+diff --git a/test/fp_selftest.c b/test/fp_selftest.c
+index c80a855..83a0144 100644
+--- a/test/fp_selftest.c
++++ b/test/fp_selftest.c
+@@ -39,6 +39,7 @@ void mmxr_on_game_present(IDXGISwapChain *sc) { (void)sc; }
+ #include "../src/cbfp_dof.c"
+ #include "../src/cbfp_pass.c"
+ #include "../src/cbfp_draws.c"
++#include "../src/cbfp_hudprobe.c"  /* 2026-12-28 */
+ #include "../src/cbfp_scr.c"
+ #include "../src/cbfp_fpyaw.c"     /* 2026-12-28, MM-011 */
+ #include "../src/cbfp_cartrace.c"
+diff --git a/test/fp_selftest_pass.c b/test/fp_selftest_pass.c
+index 5dd71ca..a617a33 100644
+--- a/test/fp_selftest_pass.c
++++ b/test/fp_selftest_pass.c
+@@ -105,8 +105,8 @@ static void test_pass(void) {
+     printf("\n20. the full-screen pass census and skip switch (2026-10-15)\n");
+     for (i = 0; i < pass_count(); i++)
+         if (strstr(pass_name(i), "highpass_rh")) hp = i;
+-    check(pass_count() == 143 && comp >= 0 && bdof >= 0 && xnear >= 0 && sep_lo >= 0 && hp >= 0,
+-          "a. 143 passes: comp_pg, blurdof, extractneardof, separableblur*, a shared highpass label");
++    check(pass_count() == 171 && comp >= 0 && bdof >= 0 && xnear >= 0 && sep_lo >= 0 && hp >= 0,
++          "a. 171 passes (28 of them the map, gauges, letters and movies): comp_pg, blurdof, extractneardof, separableblur*, a shared highpass label");
+     memset(blob, 0, sizeof blob);
+     memcpy(blob, "DXBC", 4);
+     memcpy(blob + 4, g_pass_sums[bdof].chk, 16);
+diff --git a/tools/pass_table.py b/tools/pass_table.py
+index f047c96..b3f4cfc 100644
+--- a/tools/pass_table.py
++++ b/tools/pass_table.py
+@@ -25,13 +25,14 @@ FAMILIES = re.compile(r'^(comp_|tmonly_|dof|blur|extractneardof|downscale|separa
+                       r'lrparticle|fogvolumecomposite|fogvolumeapply|fogvolumeblur|highpass|halo|lensflare|openhdr|'
+                       r'tonemapping|calculateadaptedlum|samplelum|luminancetodepth|deformablewindow|fxaa|ssao|'
+                       r'motionvectoroutput|blackborders|2dtex1copybuffer|'
+-                      r'lightglow|particleeffectflare|sunbeam|starsshader|skybox|skygradient)')
++                      r'lightglow|particleeffectflare|sunbeam|starsshader|skybox|skygradient|'
++                      r'gui|3dtext|video$|alphamask$|2dtex1$|2dtexsimple$)')   # 2026-12-28: the map, gauges and menus
+ 
+ INSTANCE = 0x50       # the instance payload; every pointer in it counts from here
+ FIRST_ARRAY = 16      # after the name and date pointers
+ ENTRY = struct.Struct('<IIQIIQQ')
+ STAGES = ('vs', 'ps', 'cs')
+-PASS_MAX = 160        # cbfp_internal.h
++PASS_MAX = 200        # cbfp_internal.h
+ LABEL_MAX = 64        # whole names: two programs that share a blob stay readable (and skippable)
+ 
+ 
