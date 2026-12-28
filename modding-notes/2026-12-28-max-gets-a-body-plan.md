@@ -54,10 +54,23 @@ The arm maths is ours already, in plain C++: `two_bone`, `limb_basis` in the Ash
 - **Things that hang on him are objects of their own**, each with its own matrix, sitting on the bone the game gave it: binoculars (`sm_BinocularsAttach`, 7 mm), canteen
   (`sm_CanteenAttach01`, 3 mm), knife, a piece at the right shoulder; plain shaders, 192-byte object at VS slot 1 (screen matrix, then world matrix). The leg holster
   and the pliers pouch: character shaders, 128 bytes at slot 3. They stay with the game's Max unless moved: `src/body/max_gear.c` gives each the move of its bone.
-  Holster and pouch follow; **the five plain ones do not yet** (under way).
+  All seven follow now `[verified-live 2026-12-28, n=2]`. Two traps on the way: the plain ones store packed points, so their SCREEN matrix carries the
+  unpacking scale (0.10 binoculars, 0.34 knife) while their WORLD matrix has size 1 (each matrix is moved at its own size); and "the nearest bone" is
+  wrong when a hand swings past (the gun jumped across his belly for one picture), so each thing goes with the exact point it hangs on
+  (`k_points[]` in `max_gear.c`, 2.5 cm reach). The material values behind the two matrices are left alone.
+- **The chest always faces the player's way**, whatever the game's animation does: Spine, Spine1 and Spine2 share up to 50 degrees and the rest turns the
+  whole body; the waist's part fades from 80 degrees to nothing at 180, so it never flips. Sleeves stay even in a punch, in the fighting stance and running sideways.
+- **The shotgun** (LB on foot) lies gripped in the player's own right hand. It lies crosswise for a moment while it is being drawn (the game's own movement).
+- **Raising the gun narrows the game's view** to 80.6 degrees sideways (about 51 up and down) for 0.48 to 0.50 s; the picture used to shrink for that long. The eye
+  now keeps its own lens for up to 2500 ms (`lens_hold` in `madmax_vr_fp.txt`) `[verified-live 2026-12-28, n=2]`: 16 pictures over 2 s, no change of size.
+  What asks for the narrow view was not found; the resting angle of the camera's own skeleton is a `[hypothesis]`.
+- **Hands high over the head:** the shoulder joint alone bent 115 degrees and tore the sleeve into a spike. The collar bone takes a share now (35 % of what
+  is past 30 degrees, 32 at most): 85 degrees left, hands at head height are clean, **right over the head a thin strip of sleeve still shows** at the armpit.
 - Tools: `tools/gear_list.py` (what hangs on him, from a dump), `tools/flash_find.py` (one-picture flashes in a recording; the game's window shows the two eyes in
   turn, so a picture must differ from all three before and after it).
-- Not explained yet: a small dark smudge on the ground near the left hand by the car; it was there before the arms.
+- **The dark smudge on the ground ahead of him** is there with his body on, untouched and switched off, standing and running, and stays at one place in the
+  picture's middle: most likely one of the game's ambient-occlusion boxes (his own contact shadow) worked out for the game's camera instead of the eye
+  `[hypothesis]`; the edit of 2026-10-11 (`cbfp_ao.c`) knows the box but only a sideways eye, not the headset's.
 
 ## Where the edit goes (chosen 2026-12-28)
 

@@ -1260,6 +1260,12 @@ Story and numbers: `modding-notes/2026-12-28-the-game-draws-a-wider-world.md`. T
   row number = bone number `[verified-live 2026-12-28, n=1]` (bone lengths out of a live table, and one bone turned on purpose).
 - **Detours inside d3d11 hear every device in the process**, the headset software's own drawing too, on another thread: any note of "what is bound now" must first check
   that the call is on the game's own context (31,457 foreign calls in 90 s on the simulator) `[verified-live 2026-12-28, n=1]`.
+- **Things that hang on Max** (binoculars, canteen, knife in two parts, a piece at the right shoulder) are objects of their own with plain shaders: 192 bytes at VS
+  slot 1 = screen matrix (its axes carry the unpacking scale of packed points, 0.10 to 0.34), world matrix (axes of size 1), then material values. Leg holster and
+  pliers pouch: character shaders, 128 bytes at slot 3. Each sits 3 to 11 mm from a named point of the skeleton (`sm_...Attach`, `AttachHandRight` 90,
+  `AttachHandLeft` 121) `[verified-live 2026-12-28, n=2]`.
+- **Raising the shotgun narrows the game's view** to 80.6 degrees sideways (about 51 up and down) for about 0.5 s, 0.3 s after LB `[verified-live 2026-12-28, n=2]`.
+  No camera in the list and no gun clip holds that number; the resting angle of the camera skeleton is a `[hypothesis]`.
 - **Characters:** all `character*` vertex shaders read `MatrixPalette[256]` (`row_major float3x4`) at VS b4, the velocity ones also `PrevMatrixPalette[256]` at b5;
   the depth ones (shadows) the same table `[measured, bundle]`. This settles the 2026-10-12 guess: the 624-byte buffer at b4/b5 is a bone table of 13. Max's own body
   is whole in first person with `hide 0` `[verified-live, n=1]`; plan for his arms: `modding-notes/2026-12-28-max-gets-a-body-plan.md`.
