@@ -1255,6 +1255,9 @@ Story and numbers: `modding-notes/2026-12-28-the-game-draws-a-wider-world.md`. T
 - First person also switches on in the title scene; seen, harmless so far.
 - **Dead ends of the day:** a place found through the engine's recycled list links or at a fixed distance from an object is one run's luck:
   a way counts only after a restart AND a long drive. Smoothing the eye towards the game's camera on foot drags it 15 cm when he stands.
+- **Max's skeleton:** `animations/skeletons/skel012_biped_reference.bsk` (Havok 2013.2, 64-bit), 171 named bones = a table of 8208 bytes; Y up, he looks along -Z,
+  right is +X, metres. Hips 1, Neck 6, Head 7, right arm 70 to 72, left arm 101 to 103 (rest places: `dev-archive/recon/2026-12-28-max-has-a-body/`) `[measured, game files]`;
+  row number = bone number `[inferred-static]`.
 - **Characters:** all `character*` vertex shaders read `MatrixPalette[256]` (`row_major float3x4`) at VS b4, the velocity ones also `PrevMatrixPalette[256]` at b5;
   the depth ones (shadows) the same table `[measured, bundle]`. This settles the 2026-10-12 guess: the 624-byte buffer at b4/b5 is a bone table of 13. Max's own body
   is whole in first person with `hide 0` `[verified-live, n=1]`; plan for his arms: `modding-notes/2026-12-28-max-gets-a-body-plan.md`.

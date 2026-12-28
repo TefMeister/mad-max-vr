@@ -28,7 +28,10 @@ The arm maths is ours already, in plain C++: `two_bone`, `limb_basis` in the Ash
 
 ## Steps, each one seen working before the next
 
-1. **Which bone is which** (no game needed): Max's skeleton and his mesh parts from the game's own archives (`tools/wide_cameras.py` reads them): names or name
+1. ✅ **Done in the files 2026-12-28:** Max = `animations/skeletons/skel012_biped_reference.bsk`, 171 bones with plain names; 171 x 48 = 8208 bytes, one of the
+   table sizes seen, so row number = bone number `[inferred-static, to be checked live in step 2]`. Numbers: `dev-archive/recon/2026-12-28-max-has-a-body/`;
+   the mod's header is made from the installed game by `tools/max_bones.py`.
+   As planned: **Which bone is which** (no game needed): Max's skeleton and his mesh parts from the game's own archives (`tools/wide_cameras.py` reads them): names or name
    hashes, parents, rest pose, and each part's list of bones. If the files do not give it up: wiggle one row of the table live and look.
 2. **A probe**: log the character draws near Max's root (shader name, table size, order), dump one set of tables, match with step 1.
 3. **The eye on his neck**, his head and the inside of the collar left out. The table gives his drawn place too, so this may replace the glide on foot.
@@ -37,6 +40,13 @@ The arm maths is ours already, in plain C++: `two_bone`, `limb_basis` in the Ash
 6. **The arms stay the player's**, also in punches, climbing and at the wheel: no hand-over to the game for now. Write down where that looks wrong.
    Later, its own idea (MM-016): the player's punch starts it, and close to an enemy the game's fight animation takes over.
 7. Only what is then still missing gets a model of our own (Meshy or Forge2), for example a cover for the neck.
+
+## Where the edit goes (chosen 2026-12-28)
+
+At the DRAW, not where the game fills its buffer: when a character vertex shader is bound and the table at VS b4 has 8208 bytes, our own copy with the bent
+arms is bound over b4 (and last picture's over b5 for the velocity shader) just before the draw, and the game's buffer goes back right after. The game's
+buffers are never written and nothing runs after us. Code: `proxy-dxgi/src/cbfp_body.c` (hooks, settings `madmax_vr_body.txt`), `src/body/max_pose.c` (pure
+numbers, with its own test).
 
 Traps known from other work: change the table where it is written last (nothing after us may write it again); a row is "rest pose undone, then the bone now", so
 a new place for the bone needs the rest pose of step 1; `row_major`, points as columns.
