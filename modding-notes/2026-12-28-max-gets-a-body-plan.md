@@ -33,13 +33,31 @@ The arm maths is ours already, in plain C++: `two_bone`, `limb_basis` in the Ash
    the mod's header is made from the installed game by `tools/max_bones.py`.
    As planned: **Which bone is which** (no game needed): Max's skeleton and his mesh parts from the game's own archives (`tools/wide_cameras.py` reads them): names or name
    hashes, parents, rest pose, and each part's list of bones. If the files do not give it up: wiggle one row of the table live and look.
-2. **A probe**: log the character draws near Max's root (shader name, table size, order), dump one set of tables, match with step 1.
-3. **The eye on his neck**, his head and the inside of the collar left out. The table gives his drawn place too, so this may replace the glide on foot.
-4. **Arms**: shoulder from his bones, wrist at the controller, elbow by our solver; both tables (now and previous), all shaders alike.
-5. **Fingers**: open, closed, pointing, by grip and trigger. The floating hands go.
+2. ✅ **Done live 2026-12-28 (pretend headset):** row number = bone number: upper arm 0.269 / 0.270 m, forearm 0.255, shin 0.419, the lengths of the skeleton file, and a
+   quarter turn put on one spine bone twisted Max and nothing else `[verified-live 2026-12-28, n=1]`. As planned: log the character draws near Max's root (shader name, table size, order), dump one set of tables, match with step 1.
+3. 🟡 First version works on the pretend headset (his neck slid under the player's head, the head's bones folded into the neck, the shadow keeps its head).
+   **The eye on his neck**, his head and the inside of the collar left out. The table gives his drawn place too, so this may replace the glide on foot.
+4. 🟡 First version works on the pretend headset: his own arms, sleeves and wristband at the controllers, legs running underneath, the chest turns after the head.
+   Not worn by Tefa yet. **Arms**: shoulder from his bones, wrist at the controller, elbow by our solver; both tables (now and previous), all shaders alike.
+5. 🟡 Open hand and closed fist seen on the pretend headset. **Fingers**: open, closed, pointing, by grip and trigger. The floating hands go.
 6. **The arms stay the player's**, also in punches, climbing and at the wheel: no hand-over to the game for now. Write down where that looks wrong.
    Later, its own idea (MM-016): the player's punch starts it, and close to an enemy the game's fight animation takes over.
 7. Only what is then still missing gets a model of our own (Meshy or Forge2), for example a cover for the neck.
+
+## What the first live runs showed (2026-12-28, pretend headset, nothing worn yet)
+
+- **Draws of his table in one picture:** 22 shadow, 6 depth, 16 main = 44; one new table per picture (about 176 a second) `[verified-live 2026-12-28, n=2]`.
+- **A one-picture flash, found and fixed:** 48 in 159 s of recording before, after the fix none that shows a piece of Max in the wrong place (16 hits left in 173 s, looked
+  at one by one: dust, steps, my own changes of the test hands) `[verified-live 2026-12-28, n=1]`. Cause: our detours sit inside d3d11 itself, so they also hear the
+  drawing of the headset software on its own thread (31,457 calls in 90 s), and that overwrote our note of the game's bound shader. Now only the game's own context
+  counts (`foreign_ctx` in `cbfp_hooks.c`). Builds up to and including b030 have the same race in the older pixel-shader note (lens effects, skip switch).
+- **Things that hang on him are objects of their own**, each with its own matrix, sitting on the bone the game gave it: binoculars (`sm_BinocularsAttach`, 7 mm), canteen
+  (`sm_CanteenAttach01`, 3 mm), knife, a piece at the right shoulder; plain shaders, 192-byte object at VS slot 1 (screen matrix, then world matrix). The leg holster
+  and the pliers pouch: character shaders, 128 bytes at slot 3. They stay with the game's Max unless moved: `src/body/max_gear.c` gives each the move of its bone.
+  Holster and pouch follow; **the five plain ones do not yet** (under way).
+- Tools: `tools/gear_list.py` (what hangs on him, from a dump), `tools/flash_find.py` (one-picture flashes in a recording; the game's window shows the two eyes in
+  turn, so a picture must differ from all three before and after it).
+- Not explained yet: a small dark smudge on the ground near the left hand by the car; it was there before the arms.
 
 ## Where the edit goes (chosen 2026-12-28)
 
