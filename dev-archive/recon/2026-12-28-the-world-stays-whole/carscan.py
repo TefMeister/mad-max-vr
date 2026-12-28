@@ -10,6 +10,8 @@ LOG = 'D:/SteamLibrary/steamapps/common/Mad Max/madmax_vr_proxy_log.txt'
 def cam():
     f = open(LOG, 'rb'); f.seek(0, 2); f.seek(max(0, f.tell() - 400000)); s = f.read().decode('latin1')
     a = re.findall(r'camera \(slot 9\) (\S+) (\S+) (\S+?);', s)
+    b = re.findall(r'car at (\S+) (\S+) (\S+?),', s)
+    if b and (not a or s.rfind('car at ') > s.rfind('camera (slot 9)')): a = b      # in the car the log names the car instead
     return np.array(list(map(float, a[-1])), np.float32)
 def pid():
     o = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq MadMax.exe', '/FO', 'CSV', '/NH'], capture_output=True, text=True).stdout

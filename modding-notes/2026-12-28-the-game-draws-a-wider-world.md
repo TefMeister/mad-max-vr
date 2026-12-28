@@ -121,9 +121,22 @@ stick (a full circle in 3 s) all right. Max's own shadow lies at his feet.
     smoothed (`car_smooth`) 0.43, the game's own camera 0.40.
   - *Walking:* **Max's place moves only 30 times a second**, 15 cm at a time while running; the eye shook 8.7 cm a picture against 0.3 for
     the game's camera. On foot that has been so since first person began, and it may be part of the "glitches everywhere" of 2026-12-05
-    `[hypothesis]`. Cure in `src/cbfp_glide.c` (b024): glide from tick to tick on a steady clock, then smooth the arm to the game's
-    camera over 50 ms, never more than 15 cm from him (without that cap a wall that shoves the camera 2 m in drags the eye 1.4 m along).
-    On the recording 0.21 cm `[verified-numerically]`.
+    `[hypothesis]`. Cure in `src/cbfp_glide.c`: the last four places are kept and the eye goes over evenly, one tick and one picture behind
+    him, on an averaged picture clock. b025, running: 0.37 cm against the game's own camera 0.48; standing and nodding: the eye stays
+    within 0.8 cm `[verified-live 2026-12-28, n=1, simulator]`. b024 smoothed the way from the game's camera to him instead: as steady at
+    a run (0.39), but standing still the eye was dragged up to 15.6 cm along with that camera `[disproved]` as a cure.
+  - *What is left on foot (0.38 cm, also standing still with the glide off)* is rounding in the game's own camera numbers 6.5 km from the
+    map's zero point `[inferred-static]`; not chased.
+- **Where the DRAWN car is, for good (b026).** The first long drive (26 s, bends, up to 83 km/h) kept the world whole, but after 14 s the
+  smooth copy of the car's place was gone and the eye shook up to 16 cm on flat ground. That copy was the harpoon's rope (`CRopeObject`
+  + 0x3d8), reached through the first link of a list the game recycles: luck, not an owner `[measured]`. The owner is the car object itself:
+  - `[exe+0x17ff3b0]` is Max's `CCar` (also at 0x1947b58, b78, b98, bb8, bd8) `[verified-live 2026-12-28, n=2 starts]`;
+  - `CCar+0x208` = its 4x4, 30 new places a second; `CCar+0x4620, +0x4660, +0x46a0` = three copies of the drawn 4x4: the game writes ONE of
+    them with every picture, going round, so the newest is the drawn car within 0.5 cm `[measured, 349 pictures]`;
+  - the mod takes them in turn, one a picture, because the game's write comes now before, now after the reading (`mm_car_ring`).
+  - Max himself probably has the same three behind his character object; his eye glides behind him until those are found `[hypothesis]`.
+  - Scripts: `owner*.py`, `carcopies.py`, `lerp.py`, `carroots.py`, `rough.py`, `longdrive.py` in the recon folder.
+  - ⚠️ 280 m north-east of the title's save the ground ends in a cliff with gas below: the second half of that drive was a fall.
 - **Two faults the background reader found, both fixed in b020:**
   - *The walking steer took the steering wheel while driving.* The car's lens narrows with speed (`extended_fov` 80) and passes the
     walking 129 on the way, so the mod thought Max was on foot for a moment. `[measured in the live log 10:43:47 to 10:43:49, n=1]`
