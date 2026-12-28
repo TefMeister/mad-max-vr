@@ -80,7 +80,12 @@ The arm maths is ours already, in plain C++: `two_bone`, `limb_basis` in the Ash
   morning took the ground for sky, so it was drawn from the game's camera, not from his eyes. Builds b017 to b030 have it; do not wear those.
 - **He dissolved, arms and all, when the game's camera was squeezed close to him: cured (F-747)** `[verified-live 2026-12-28, n=1 run of 334 pictures,
   simulator]`. A switch in the game's camera file, now 0 for the walking cameras (`tools/wide_cameras.py`). Details of both: dossier, 2026-12-28.
-- **Still open:** his gear's shadows stay at the game's place; the gun lies crosswise while it is drawn; climbing and fighting not seen yet.
+- **A real grip on whatever the game puts in his hand** `[verified-live 2026-12-28, n=8 draws of the gun, 8 times binoculars, simulator]`: while a thing hangs on
+  a palm, that hand's fingers and the point the thing hangs on are the game's own, moved as one piece to the controller (`hand_as_held` in `max_arms.c`,
+  `MaxAim.hold`). Finger along the trigger guard, the binoculars held at the side. From the very draw it is taken on, so no picture with a flat hand.
+- The gun crosswise while it is drawn: not seen again in 28 draws; it lands in the hand within about 0.06 s.
+- **Still open:** his gear's shadows stay at the game's place; climbing and fighting not seen yet; getting out of the car the game narrows its view to 50
+  degrees for 3 s and a white hole shows at the right edge for 0.7 s (board, MM-011).
 
 ## Where the edit goes (chosen 2026-12-28)
 
