@@ -75,8 +75,15 @@ stick (a full circle in 3 s) all right. Max's own shadow lies at his feet.
   box hangs behind. The sun, its glow and a red streak slide over it as the head turns.
 - **The streak** is the pass `particleeffectflareskymask`, 27 sprites a frame `[verified-live, n=1]`: left out, the streak is gone,
   the sun's disc and star stay. A screen effect, so off in VR (`[xr] sun_flare = 1` brings it back).
-- **The box** `[hypothesis]`: the sky is drawn round the game's own camera and took the eye's 3.3 m shift with everything else, so the eye
-  stood partly outside it. b017 lets anything centred on that camera turn only (`headk_for`; live switch `sky_turn`).
+- **The dark sky, the edge and the box were one fault of ours, fixed** `[verified-live 2026-12-28, n=1 run, switched off and on in the same
+  minute]`: the sky is drawn round the game's own camera, and it took the eye's 3.3 m shift with everything else, so the eye stood partly
+  outside it. Three matrices a frame have their origin exactly at that camera (64, 96 and 192 bytes); anything like that now takes the
+  head's turn alone (`headk_for` in `cbfp_headk.c`; live switch `sky_turn 0|1` in `madmax_vr_fp.txt`). Whole and blue in all six
+  directions on foot and in the buggy. It also explains `sky=0` in the log: the sky edit in `cbfp_scr.c` leaves camera matrices to the
+  per-object edit, which had them all along.
+- **The sun's disc still slides** `[measured]`: its place across the picture fits the game's own lens, not ours (26, 68, -20 and -63 degrees
+  with the head at 0, 45 left, 45 right and 90 right).
+- **In the parked buggy the right stick does not turn the camera** (9 s at full stick), so the walking steer cannot be copied there as it is.
 
 ## A mistake of ours, fixed
 
@@ -104,7 +111,7 @@ other route, opening the culling planes in the game's code, was not needed: the 
 
 - **In the buggy** the wide view holds to 45 degrees either way; from about 90 the ground is cut, and behind is empty. The steer is
   on foot only.
-- **The sun, its glow and streak are drawn where the game's own camera would put them**, so they slide over the sky as the head turns
+- **The sun's disc is drawn where the game's own camera would put them**, so they slide over the sky as the head turns
   (car and on foot). Not the `lensflare` pass's fault as far as known: our pass table never held that shader's pixel half.
 - Take-downs, parries, squeezing through gaps, eating and siphoning play clips with their own angle (32 to 51) `[measured, files]`:
   the view will still narrow there.
