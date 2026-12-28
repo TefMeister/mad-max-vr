@@ -112,6 +112,18 @@ stick (a full circle in 3 s) all right. Max's own shadow lies at his feet.
   own turn + the head; the game's camera is steered there with the right stick; the left stick is not touched. The ground behind the car
   is there now: whole at 0, 45, 90, 135, 180 to both sides parked, and at 0, 90, 180, -90 while driving at about 45 km/h. The player's own
   stick turns the view 90 deg while parked and it swings back above 25 km/h. `[verified-live 2026-12-28, n=1, simulator]`
+- **How steady the eye is, recorded picture by picture** (`car_trace 1` in `madmax_vr_fp.txt`; `ctread.py`, `smoothlab.py` in the recon
+  folder; shake = how far a place is from where its last two would have carried it). `[verified-live 2026-12-28, simulator]`
+  - *The game writes its camera twice in most pictures.* The mod read Max's and the car's place at each write, so parts of one picture
+    were drawn from two places, up to 10 cm apart while driving. b023: one eye per picture (1,200 of 1,200). A newer head pose came in
+    between the two writes in 39 of 1,680 pictures with a moving head; b023 holds the first one.
+  - *Driving, head at 90:* the car's place is a picture early or late now and then; the eye shook 6.15 cm, with the arm to the car
+    smoothed (`car_smooth`) 0.43, the game's own camera 0.40.
+  - *Walking:* **Max's place moves only 30 times a second**, 15 cm at a time while running; the eye shook 8.7 cm a picture against 0.3 for
+    the game's camera. On foot that has been so since first person began, and it may be part of the "glitches everywhere" of 2026-12-05
+    `[hypothesis]`. Cure in `src/cbfp_glide.c` (b024): glide from tick to tick on a steady clock, then smooth the arm to the game's
+    camera over 50 ms, never more than 15 cm from him (without that cap a wall that shoves the camera 2 m in drags the eye 1.4 m along).
+    On the recording 0.21 cm `[verified-numerically]`.
 - **Two faults the background reader found, both fixed in b020:**
   - *The walking steer took the steering wheel while driving.* The car's lens narrows with speed (`extended_fov` 80) and passes the
     walking 129 on the way, so the mod thought Max was on foot for a moment. `[measured in the live log 10:43:47 to 10:43:49, n=1]`
