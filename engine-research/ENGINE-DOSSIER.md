@@ -1269,3 +1269,37 @@ Story and numbers: `modding-notes/2026-12-28-the-game-draws-a-wider-world.md`. T
 - **Characters:** all `character*` vertex shaders read `MatrixPalette[256]` (`row_major float3x4`) at VS b4, the velocity ones also `PrevMatrixPalette[256]` at b5;
   the depth ones (shadows) the same table `[measured, bundle]`. This settles the 2026-10-12 guess: the 624-byte buffer at b4/b5 is a bone table of 13. Max's own body
   is whole in first person with `hide 0` `[verified-live, n=1]`; plan for his arms: `modding-notes/2026-12-28-max-gets-a-body-plan.md`.
+
+## 2026-12-28 (`/lm`, simulator): the AO boxes are the dark patch under Max, and the sun pass as the shader reads it
+
+- **AO boxes, live** `[verified-live 2026-12-28]`: VS `aobox` with PS `aobox` / `aosphere`, about 50 draws a picture, 36 corners, cull 3, depth test on, func 7.
+  The box is placed with the SHARED viewProj (VS b0 rows 0..3), which the per-object edit leaves alone; PS b1 is 96 bytes at run time (the shader declares 80),
+  one buffer refilled per box, rows 1..4 = screen place + depth back to box space for the game's camera. Cure at the draw: V*P*K at VS b0 and
+  `P' = S^-1 K^-1 S P` at PS b1, both in buffers of our own. **Corrects 2026-10-11:** "the AO box is ruled out" held only for the car's hard sun shadow.
+  Limit: this game's lens has no far end, so the shape test cannot tell a box of another camera with the same near distance apart.
+- **Sun pass** `[inferred-static 2026-12-28]`, `deferred_sunlight` (45 variants), PS b1 768 bytes at run time: `P = ray / (depth*c0.x + c0.y)`; cascade 0
+  `S = P.x*c1 + P.y*c2 + P.z*c3 + c4`; cascades 1 and 2 = `S*c21.w + c21.xyz`, `S*c22.w + c22.xyz` (c5..c8 and c9..c12 hold the same two written out and are not
+  read here). A cascade is taken while `|S.xy*10 - 5|` + noise is under 4.95. The shadow picture is one Texture2DArray at t14, a slice per cascade: 8 taps,
+  compared with S.z, smaller = nearer the sun = lit. `cb0[4]` (the camera's place) is added only for the bounce light. c19 = the camera's place, c18 = the way to
+  the sun. Sizes measured on foot: cascade 0 about 12.6 m wide, cascade 1 126 m, cascade 2 1680 m; S.z moves 0.00143 a metre `[measured 2026-12-28, n=2]`.
+
+## 2026-12-28 (`/lm`, simulator, one reader): the ground is drawn round the camera like the sky, and why Max dissolves
+
+**The ground.** The terrain's vertex shaders work in "world place minus camera place", so its matrix (cbTypeConsts, VS b1, 96 or 192 bytes
+at run time) is centred on the camera exactly like the sky's `[measured]`. The sky rule of the same morning (`sky_turn`: centred = only the
+head's turn, no step to the eye) therefore took the ground along: 0.41 m too high with a level head, 1.85 m too low looking 30 degrees down,
+no depth between the eyes, and dark because it lay under its own shadow picture `[measured, simulator]` (F-745, builds b017 to b030).
+How to tell them apart: the ground's first three rows ARE the camera matrix's own rows (lined up with the world, size 1). The sky box is 64
+bytes and turned its own way, the sky gradient 80, the fog gradient 96 with a separate scale row. New rule in `cbfp_headk.c`
+(`headk_is_sky`): centred AND (under 96 bytes OR not lined up with the world). `[verified-live 2026-12-28, n=6 angles, simulator]`: sand in
+full sun, the car's shadow in place, the ground 0.12 m off its shadow picture at every tilt (the game's own margin). Known limit: a fog
+gradient whose scale row happens to be 1 would be taken for ground `[hypothesis]`.
+
+**Max dissolves near the game's own camera.** Squeezed against the car or a wall the chase camera comes close to him: 0.93 m from his head he
+turns grainy, at 0.54 m he is gone and most of his draws stop; from 0.98 m he is there `[verified-live, simulator]`. 17 of 328 pictures had
+no arms while the head whipped about. Cause: `fade_out_player` (property hash 08d1263c) = 1 in the `CCameraCollisionModifier` of the 18
+walking cameras in `global_cameras.blo`; the 18 car cameras ship with 0. `tools/wide_cameras.py` now writes 0 there: 18 bytes differ, nothing
+else `[measured]`. After it: 334 pictures, camera at 0.54 m many times, none without arms `[verified-live 2026-12-28, n=1 run, simulator]`.
+Names, offsets and what it is NOT (`CFadeComponent` is for mines and stronghold parts): `inbox/2026-12-28-mod-reader-the-player-fades-near-the-camera.md`.
+In the picture: PS b1 (672 bytes) byte 28 = `AlphaFade`, 1 = all there; byte 16 = `LodFade`. Tools: `dev-archive/recon/2026-12-28-max-has-a-body/`
+(`dark-sand/` with the archived sun probe, `he-dissolves/`).

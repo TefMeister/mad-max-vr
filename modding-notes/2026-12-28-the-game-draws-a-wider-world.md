@@ -78,7 +78,8 @@ stick (a full circle in 3 s) all right. Max's own shadow lies at his feet.
 - **The dark sky, the edge and the box were one fault of ours, fixed** `[verified-live 2026-12-28, n=1 run, switched off and on in the same
   minute]`: the sky is drawn round the game's own camera, and it took the eye's 3.3 m shift with everything else, so the eye stood partly
   outside it. Three matrices a frame have their origin exactly at that camera (64, 96 and 192 bytes); anything like that now takes the
-  head's turn alone (`headk_for` in `cbfp_headk.c`; live switch `sky_turn 0|1` in `madmax_vr_fp.txt`). Whole and blue in all six
+  head's turn alone (`headk_for` in `cbfp_headk.c`; live switch `sky_turn 0|1` in `madmax_vr_fp.txt`). **Corrected the same afternoon (F-745): the 96 and
+  192 byte ones are mostly the GROUND, which must shift with the eye; see the dossier, "the ground is drawn round the camera like the sky".** Whole and blue in all six
   directions on foot and in the buggy. It also explains `sky=0` in the log: the sky edit in `cbfp_scr.c` leaves camera matrices to the
   per-object edit, which had them all along.
 - **The sun's disc is an ordinary particle, and no ordinary particle followed the eye. Fixed in b018** `[verified-live 2026-12-28, n=2 runs]`.

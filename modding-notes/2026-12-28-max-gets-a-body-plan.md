@@ -62,15 +62,25 @@ The arm maths is ours already, in plain C++: `two_bone`, `limb_basis` in the Ash
   whole body; the waist's part fades from 80 degrees to nothing at 180, so it never flips. Sleeves stay even in a punch, in the fighting stance and running sideways.
 - **The shotgun** (LB on foot) lies gripped in the player's own right hand. It lies crosswise for a moment while it is being drawn (the game's own movement).
 - **Raising the gun narrows the game's view** to 80.6 degrees sideways (about 51 up and down) for 0.48 to 0.50 s; the picture used to shrink for that long. The eye
-  now keeps its own lens for up to 2500 ms (`lens_hold` in `madmax_vr_fp.txt`) `[verified-live 2026-12-28, n=2]`: 16 pictures over 2 s, no change of size.
+  now keeps its own lens for up to 5000 ms (`lens_hold` in `madmax_vr_fp.txt`; 2500 at first) `[verified-live 2026-12-28, n=2]`: 16 pictures over 2 s, no
+  change of size. Getting out of the car narrows it too (79.3 degrees for 3.2 s), hence the 5000. Anything tighter than 40 degrees sideways is a zoom on
+  purpose (binoculars 17.5) and is let through at once; those two are proven by the self-test only `[verified-numerically 2026-12-28]`.
   What asks for the narrow view was not found; the resting angle of the camera's own skeleton is a `[hypothesis]`.
 - **Hands high over the head:** the shoulder joint alone bent 115 degrees and tore the sleeve into a spike. The collar bone takes a share now (35 % of what
   is past 30 degrees, 32 at most): 85 degrees left, hands at head height are clean, **right over the head a thin strip of sleeve still shows** at the armpit.
 - Tools: `tools/gear_list.py` (what hangs on him, from a dump), `tools/flash_find.py` (one-picture flashes in a recording; the game's window shows the two eyes in
   turn, so a picture must differ from all three before and after it).
-- **The dark smudge on the ground ahead of him** is there with his body on, untouched and switched off, standing and running, and stays at one place in the
-  picture's middle: most likely one of the game's ambient-occlusion boxes (his own contact shadow) worked out for the game's camera instead of the eye
-  `[hypothesis]`; the edit of 2026-10-11 (`cbfp_ao.c`) knows the box but only a sideways eye, not the headset's.
+- **The dark smudge on the ground ahead of him: cured** `[verified-live 2026-12-28, n=3 angles, on against off]`. It was one of the game's ambient-occlusion
+  boxes, the soft shade it paints under people and cars, worked out for the game's camera instead of the eye. `cbfp_aodraw.c` puts both halves right at the
+  draw with buffers of our own (dossier, 2026-12-28); 243,713 of 243,714 draws followed. Switch `ao_follow 0|1`.
+- **At the wheel** the mod leaves him alone (no draw bent), the chase view and driving are as before. **Binoculars** (D-pad down) come up in his own hand,
+  **sprint** and **the kick** (RB) look right `[verified-live 2026-12-28, n=1 each]`. The game seems to have no crouch button. Nothing to climb and nobody to
+  fight near the save spot, so those two are still unseen.
+- **The sand went dark when the head looked down: cured (F-745)** `[verified-live 2026-12-28, n=6 angles, simulator]`. Our own doing: the sky rule of the same
+  morning took the ground for sky, so it was drawn from the game's camera, not from his eyes. Builds b017 to b030 have it; do not wear those.
+- **He dissolved, arms and all, when the game's camera was squeezed close to him: cured (F-747)** `[verified-live 2026-12-28, n=1 run of 334 pictures,
+  simulator]`. A switch in the game's camera file, now 0 for the walking cameras (`tools/wide_cameras.py`). Details of both: dossier, 2026-12-28.
+- **Still open:** his gear's shadows stay at the game's place; the gun lies crosswise while it is drawn; climbing and fighting not seen yet.
 
 ## Where the edit goes (chosen 2026-12-28)
 
