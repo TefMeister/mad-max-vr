@@ -5,7 +5,7 @@
 ## Where it stands (2026-12-23)
 
 <!-- where it stands: copied by Lanes from the front page's row; change the row, not this line -->
-**Newest (2026-12-17):** Worn in a real headset: 3D, head tracking, first person on foot, hands on the controllers, the Quest controllers as the pad; on foot the game's camera now follows the head, so the world stops vanishing (pretend headset, waiting for Tefa). No first person in a car yet.
+**Newest (2026-12-28):** Plays in a real headset: 3D, head tracking, first person on foot, hands on the controllers, the Quest controllers as the pad. In the newest build (b030, pretend headset only, not worn yet) the world stays whole around Max wherever you look, on foot and behind the wheel, the sky, sun and smoke stay in place, and the view is as steady as the game's own camera. No first person in a car yet.
 <!-- /where it stands -->
 
 - **Worn in a real headset:** 3D, head tracking, first person on foot, hands on the controllers, and the Quest
