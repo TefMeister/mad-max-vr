@@ -42,8 +42,27 @@ Switch: `yaw_steer 0|1` and `turn <degrees a second>` in `madmax_vr_fp.txt`.
 
 - **b013 steered the wrong way:** the game's world is mirrored (its right is forward x up). My test had covered only the other
   kind. Left and right are now read off the matrix itself, and both kinds are tested.
-- **An instant 90 degree snap still shows a gap for about 0.8 s** `[measured, n=1]`: the game's camera turns at a limited speed. The
-  wide view should cover most of a real head turn; a faster camera is being looked at (numbers in the camera list).
+
+## Walking is wide too (b015)
+
+The six shake clips with 130 in them, put into `dropzone/animations/cameras/sk999/` before the start, are taken: walking reads
+`shared_w=0.26192` `[verified-live 2026-12-28, n=1 run]`. Added 20 s after the start they were not, so the game reads them early.
+
+- Whole at 0, 45, 90, -45, -90 and 180 with the steer, and the hands show with the head level.
+- **Both halves are needed.** Same run, steer off: whole at 60 degrees one way, cut on the other, half empty at 90, nothing behind.
+- **An instant 90 degree snap** now leaves a strip at the far edge for about half a second; at 80 degrees more than half the
+  picture was empty for 0.8 s.
+- Walking still follows the body's way (within 0.3 degrees, four head turns).
+- **Cost** `[measured]`: the game holds its cap of 175 frames a second at every view width (log, 222 readings wide, 1,216 narrow);
+  the card sits at about 30 % on foot, 90 a second delivered to the simulator, no hitches.
+
+## In the car the steer rests, and the camera turns faster (b016)
+
+- First person now sometimes finds Max in his seat, so the steer pushed the stick for 1.5 s in the car and turned the left stick,
+  which is the steering wheel there. The walking cameras now get 129 degrees and the car's 130, and the mod tells them apart by the
+  lens (`fp_foot_step`).
+- The six cameras Max walks with: `max_top_speed` 3.3 to 6.6, `angular_damping` 6 to 0 (reader:
+  `engine-research/inbox/2026-12-28-mod-reader-camera-turn-speed.md`). To be read live.
 
 ## A mistake of ours, fixed
 
@@ -57,9 +76,9 @@ the old code and passes on the fix `[verified-numerically]`.
   Three new self-test checks; the whole self-test passes (289 checks) `[compile-verified]`.
 - `proxy-dxgi/tools/wide_cameras.py`: makes the camera file from the player's OWN installed game (`--fov`, `--list`,
   `--remove`). Its output is byte for byte the file tested by hand. The camera file itself is never uploaded.
-- `src/cbfp_fpyaw.c` with 12 new checks (self-test 297, pad test 32, all pass).
+- `src/cbfp_fpyaw.c` with 12 new checks (self-test 299, pad test 32, all pass).
 - Builds: b010 (file in the wrong folder), b011 (right folder), b012 (set_fov script too), b013 (steer, wrong way), b014 (steer
-  right), b015 (shake clips too).
+  right), b015 (shake clips too), b016 (steer rests in the car, faster camera).
 
 ## What a wider view cannot do
 
@@ -71,6 +90,7 @@ other route, opening the culling planes in the game's code, was not needed: the 
 
 - **In the buggy** the wide view holds to 45 degrees either way; from about 90 the ground is cut, and behind is empty. The steer is
   on foot only.
-- **The sun and its flare stay at one spot of the picture** however the head turns (buggy, all six angles).
+- **The sun, its glow and streak are drawn where the game's own camera would put them**, so they slide over the sky as the head turns
+  (car and on foot). Not the `lensflare` pass's fault as far as known: our pass table never held that shader's pixel half.
 - Take-downs, parries, squeezing through gaps, eating and siphoning play clips with their own angle (32 to 51) `[measured, files]`:
   the view will still narrow there.
