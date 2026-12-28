@@ -24,6 +24,8 @@ tools: Meshy, Forge2, presidentkoopa's Avatar for Doom.
 
 The arm maths is ours already, in plain C++: `two_bone`, `limb_basis` in the Ashes body rig (`ashes-2063-weapons/engine/body_rig.h`, with its test).
 
+**Tefa chose 2026-12-28:** Max's own body, only the arms ours ("only arms if that is possible"); the arms are always the player's at first ("at first only our own please").
+
 ## Steps, each one seen working before the next
 
 1. **Which bone is which** (no game needed): Max's skeleton and his mesh parts from the game's own archives (`tools/wide_cameras.py` reads them): names or name
@@ -32,7 +34,8 @@ The arm maths is ours already, in plain C++: `two_bone`, `limb_basis` in the Ash
 3. **The eye on his neck**, his head and the inside of the collar left out. The table gives his drawn place too, so this may replace the glide on foot.
 4. **Arms**: shoulder from his bones, wrist at the controller, elbow by our solver; both tables (now and previous), all shaders alike.
 5. **Fingers**: open, closed, pointing, by grip and trigger. The floating hands go.
-6. **When the game wants his arms** (punches, climbing, the wheel, a gun, take-downs): hand them over softly and take them back.
+6. **The arms stay the player's**, also in punches, climbing and at the wheel: no hand-over to the game for now. Write down where that looks wrong.
+   Later, its own idea (MM-016): the player's punch starts it, and close to an enemy the game's fight animation takes over.
 7. Only what is then still missing gets a model of our own (Meshy or Forge2), for example a cover for the neck.
 
 Traps known from other work: change the table where it is written last (nothing after us may write it again); a row is "rest pose undone, then the bone now", so
