@@ -92,7 +92,24 @@ stick (a full circle in 3 s) all right. Max's own shadow lies at his feet.
 - **Fog behind the game's camera** (also b018) `[verified-numerically]`: past 90 degrees the fog took the opposite direction for the sky.
   Not seen as a fault since b017, so no before and after picture.
 - Reader's note: `engine-research/inbox/2026-12-28-mod-reader-the-sun-and-flares.md` (also why the old pass table missed 16 names).
-- **In the parked buggy the right stick does not turn the camera** (9 s at full stick), so the walking steer cannot be copied there as it is.
+- **Corrected the same day:** the line here said the right stick does not turn the camera in the parked buggy. It does, all the way
+  round, parked and driving (about 258 deg/s at full stick). `[verified-live 2026-12-28, n=3]` That test ran with another window in
+  front, and the game takes the pad only while its own window is the active one.
+- **b019, the game plays on behind other windows** (`src/xr/mxr_focus.c`, VR only, `[input] keep_active`): the game is never told it
+  lost the front, so the pad and our camera steer keep working; the desktop's mouse and keyboard count only when it really is in
+  front. With the terminal in front all the time: pad A through the menus, throttle, camera all the way round, hold Y out of the car.
+  `[verified-live 2026-12-28, n=1]` Never post WM_ACTIVATE to the window: Windows' own handler answers with SetFocus and really
+  takes the front (found by the self-test). The 3D is on from the start (`[xr] stereo_at_start`).
+- **Tefa's observation:** while the game is the active window the mouse turns its camera even with the pointer outside the window;
+  while typing in another window it does not.
+- **Where the car is in memory:** a 4x4 (rows, then position; heading = minus row 2), reached by two-step chains `[[exe+s]+a]+b`.
+  2,371 chains found, **216 still lead to the same car after a restart, a drive and getting out**, one of them
+  `0x17f54a8, 0xe0, 0x90`. `[verified-live 2026-12-28, n=1 restart]`
+- **Fault: first person stays behind when the car drives off.** The mod still reads the spot where Max got in; the eye stays there
+  while the car is within 12 m, then drops to the chase view. The on-foot point must be refused in the car.
+- **Speed and smoothness (simulator):** b017 90 fps, no hitches, 50 of 720 frames over budget; one missing picture in 52,201. The
+  jitter recorder flags every turning second, because the game draws about 163 pictures a second and the head pose comes 90 times;
+  by its own words that is not a headset result.
 
 ## A mistake of ours, fixed
 
